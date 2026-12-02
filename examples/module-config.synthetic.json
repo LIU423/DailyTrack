@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "event_types": [
+    {
+      "id": "32f85bca-b4cb-4ada-9b6c-14a0a5d73610",
+      "name": "Synthetic event",
+      "fields": [
+        {"name": "note", "value_type": "text", "required": false}
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "e6682683-2465-4481-a012-b89af4e5df91",
+      "name": "Synthetic count",
+      "value_type": "integer",
+      "unit": "items",
+      "min_value": 0,
+      "max_value": null,
+      "aggregation": "sum"
+    }
+  ],
+  "task_defaults": {"title_hint": "Synthetic task hint", "planned_duration_minutes": 20}
+}

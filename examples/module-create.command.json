@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "command_id": "a410701e-46e6-4cc4-b04f-2e5b7f42ac44",
+  "command_type": "module.create",
+  "issued_at": "2026-10-28T09:00:00+08:00",
+  "provenance": {
+    "channel": "manual",
+    "client_id": "synthetic-example",
+    "actor": "example-user",
+    "source_ref": null
+  },
+  "payload": {
+    "name": "Example project",
+    "parent_id": null
+  }
+}

@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>DailyTrack · 本地复盘账本</title>
+  <style>
+    :root {
+      --paper: #FAF8F4;
+      --paper-subtle: #F2EFE9;
+      --paper-hover: #EDE9E0;
+      --hairline: #E3DED6;
+      --hairline-soft: #ECE8E1;
+      --ink: #181715;
+      --ink-muted: #6B675F;
+      --ink-faint: #A49F96;
+      --pine: #1F4D3B;
+      --pine-soft: rgba(31, 77, 59, 0.11);
+      --terracotta: #C85A17;
+      --terracotta-soft: rgba(200, 90, 23, 0.10);
+      --slate: #3B5B78;
+      --font-serif: "Georgia", "Newsreader", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei UI", serif;
+      --font-sans: "Segoe UI Variable", "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei UI", sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", ui-monospace, Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+    body { font: 14px/1.65 var(--font-sans); -webkit-font-smoothing: antialiased; overflow-wrap: anywhere; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums lining-nums; }
+    .serif-num { font-family: var(--font-serif); font-variant-numeric: tabular-nums lining-nums; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .template-help { display: none; }
+    body:not([data-report-state="rendered"]) .report-page { display: none; }
+    body:not([data-report-state="rendered"]) .template-help { display: block; }
+    .page { max-width: 1040px; margin: 0 auto; padding: 28px 32px 44px; }
+    h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+    :focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; }
+
+    /* 页眉 */
+    .masthead {
+      display: flex; flex-wrap: wrap; align-items: flex-end;
+      justify-content: space-between; gap: 14px 24px;
+      padding-bottom: 16px; border-bottom: 1px solid var(--hairline);
+    }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .brand-mark { width: 22px; height: 22px; color: var(--pine); flex: none; }
+    h1 { font-family: var(--font-serif); font-size: clamp(26px, 3.2vw, 32px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+    .window-sub { margin-top: 5px; font-size: 12px; color: var(--ink-muted); }
+    .warning { margin-top: 8px; padding: 6px 10px; font-size: 12.5px; background: var(--terracotta-soft); color: var(--terracotta); border-radius: 4px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px;
+      background: var(--terracotta-soft); border: 1px solid rgba(200, 90, 23, 0.28);
+      color: var(--terracotta); font-size: 12px; font-weight: 600;
+    }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--terracotta); }
+    .seg { display: inline-flex; border: 1px solid var(--hairline); border-radius: 5px; padding: 2px; background: var(--paper-subtle); }
+    .seg button {
+      border: 0; background: transparent; color: var(--ink-muted); padding: 4px 10px;
+      min-height: 30px; border-radius: 3px; font: 12.5px/1 var(--font-sans); cursor: pointer;
+    }
+    .seg button.active { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: 0 1px 1px rgba(24, 23, 21, 0.06); }
+    select.module-select {
+      min-height: 36px; max-width: 15rem; padding: 4px 10px;
+      border: 1px solid var(--hairline); border-radius: 5px;
+      background: var(--paper); color: var(--ink); font: 13px/1.2 var(--font-sans); cursor: pointer;
+    }
+
+    /* 横向排印指标带 */
+    .stat-strip { display: grid; grid-template-columns: 1.25fr 1fr 1fr 1fr; border-bottom: 1px solid var(--hairline); }
+    .stat-cell { padding: 18px 18px 18px 0; min-width: 0; }
+    .stat-cell + .stat-cell { padding-left: 18px; border-left: 1px solid var(--hairline); }
+    .stat-val { font-size: clamp(22px, 2.8vw, 32px); font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); }
+    .stat-cell.is-primary .stat-val { color: var(--pine); }
+    .stat-cell.is-muted .stat-val { color: var(--ink-faint); }
+    .stat-label { margin-top: 5px; font-size: 12.5px; color: var(--ink-muted); }
+    .stat-sub { margin-top: 2px; font-size: 11.5px; color: var(--ink-faint); }
+
+    /* 主双栏 */
+    .main-split { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); border-bottom: 1px solid var(--hairline); }
+    .col-left { padding: 22px 28px 22px 0; border-right: 1px solid var(--hairline); min-width: 0; }
+    .col-right { padding: 22px 0 22px 28px; min-width: 0; }
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .sec-title { font-size: 15px; font-weight: 700; }
+    .tab-inline { display: inline-flex; gap: 14px; font-size: 12.5px; }
+    .tab-inline button { border: 0; background: none; padding: 0 0 3px; color: var(--ink-muted); cursor: pointer; font: inherit; border-bottom: 2px solid transparent; }
+    .tab-inline button.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--pine); }
+
+    /* 图表与树形矩阵 */
+    .chart-svg { width: 100%; height: 170px; display: block; overflow: visible; }
+    .bar-hit { cursor: pointer; }
+    .bar-hit.dimmed { opacity: 0.25; }
+    .matrix-grid { display: grid; grid-template-columns: 126px repeat(7, minmax(0, 1fr)); align-items: center; row-gap: 8px; column-gap: 4px; }
+    .m-day-btn { border: 0; background: transparent; padding: 4px 0; font-size: 11.5px; color: var(--ink-muted); cursor: pointer; border-radius: 3px; text-align: center; }
+    .m-day-btn.selected { background: var(--pine); color: var(--paper); font-weight: 600; }
+    .m-row-label { font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+    .m-row-label.is-child { font-size: 12px; color: var(--ink-muted); }
+    .m-cell { display: flex; align-items: center; justify-content: center; height: 22px; cursor: pointer; border-radius: 3px; }
+    .m-cell:hover { background: var(--paper-hover); }
+    .m-cell.dimmed { opacity: 0.25; }
+    .sym-complete { width: 14px; height: 14px; border-radius: 3px; background: var(--pine); }
+    .sym-partial { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--pine); background: linear-gradient(135deg, var(--pine) 50%, transparent 50%); }
+    .sym-recorded { width: 10px; height: 10px; border: 1.5px solid var(--slate); border-radius: 2px; }
+    .sym-incomplete { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-faint); }
+    .sym-awaiting { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--ink-faint); opacity: 0.72; }
+    .sym-unknown { width: 12px; height: 12px; border-radius: 50%; border: 1.5px dashed var(--ink-faint); }
+    .sym-unscheduled { width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--hairline); background: transparent; }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; font-size: 11.5px; color: var(--ink-muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend i { display: inline-block; }
+
+    /* 右栏树形模块列表 */
+    .prop-bar { display: flex; height: 6px; gap: 2px; margin-bottom: 14px; border-radius: 2px; overflow: hidden; }
+    .mod-list { list-style: none; padding: 0; }
+    .mod-item {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 10px; padding: 7px 6px; margin: 0 -6px;
+      border-bottom: 1px solid var(--hairline-soft); border-radius: 4px; cursor: pointer;
+    }
+    .mod-item:hover { background: var(--paper-hover); }
+    .mod-item.selected { background: var(--pine-soft); }
+    .mod-name { font-size: 13.5px; font-weight: 600; }
+    .mod-item.is-child .mod-name { font-size: 12.5px; font-weight: 500; color: var(--ink-muted); }
+    .mod-meta { font-size: 11.5px; color: var(--ink-muted); }
+    .mod-val { font-size: 12.5px; font-weight: 600; color: var(--pine); white-space: nowrap; }
+    .fold-hint { margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--ink-muted); cursor: pointer; }
+    .fold-hint:hover { color: var(--ink); text-decoration: underline; }
+
+    /* 1B 展开时间流 */
+    .journal-sec { padding: 22px 0 8px; }
+    .journal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .journal-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .filter-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
+      border: 1px solid var(--pine); border-radius: 4px; background: var(--pine-soft);
+      color: var(--pine); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .timeline { list-style: none; padding: 0 0 0 18px; border-left: 1px solid var(--hairline); }
+    .day-group { position: relative; padding-bottom: 18px; }
+    .day-node { position: absolute; left: -22px; top: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--ink-muted); }
+    .day-title { font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+    .entry-list { list-style: none; padding: 0; }
+    .entry-row { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 10px; padding: 4px 0; font-size: 13.5px; align-items: baseline; }
+    .tag { display: inline-block; font-size: 11px; line-height: 1.5; padding: 1px 6px; border-radius: 3px; border: 1px solid var(--hairline); text-align: center; font-weight: 600; width: 74px; }
+    .tag.session { color: var(--ink); border-color: var(--ink); background: var(--paper-subtle); }
+    .tag.complete { color: var(--pine); border-color: rgba(31,77,59,0.35); background: var(--pine-soft); }
+    .tag.partial { color: var(--pine); border-color: rgba(31,77,59,0.45); background: linear-gradient(135deg, var(--pine-soft) 50%, transparent 50%); }
+    .tag.incomplete { color: var(--ink-muted); }
+    .tag.unknown { color: var(--ink-faint); border-style: dashed; }
+    .entry-sub { font-size: 12px; color: var(--ink-muted); margin-top: 1px; }
+
+    /* 页底折叠审计账本 */
+    .audit-drawer { margin-top: 20px; border-top: 1px solid var(--hairline); padding-top: 14px; }
+    .audit-drawer summary { cursor: pointer; font-size: 12.5px; color: var(--ink-muted); font-weight: 600; list-style: none; display: flex; align-items: center; gap: 6px; }
+    .audit-drawer summary::-webkit-details-marker { display: none; }
+    .audit-drawer summary::before { content: "▸"; display: inline-block; transition: transform 0.15s; }
+    .audit-drawer[open] summary::before { transform: rotate(90deg); }
+    .audit-body {
+      margin-top: 12px; padding: 16px 18px; background: var(--paper-subtle);
+      border: 1px solid var(--hairline); border-radius: 4px;
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px 28px; font-size: 12.5px;
+    }
+    .audit-table { width: 100%; border-collapse: collapse; text-align: center; }
+    .audit-table th, .audit-table td { padding: 6px 4px; border-bottom: 1px solid var(--hairline); }
+    .audit-table th:first-child, .audit-table td:first-child { text-align: left; }
+    .audit-table thead th { color: var(--ink-muted); font-weight: 500; }
+    .audit-notes p { margin-bottom: 6px; color: var(--ink-muted); }
+
+    .popover {
+      position: fixed; z-index: 20; pointer-events: none; background: #FFFFFF;
+      border: 1px solid var(--ink); border-radius: 5px; padding: 7px 10px;
+      font-size: 12px; line-height: 1.45; color: var(--ink); max-width: min(260px, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: hidden;
+      box-shadow: 0 6px 18px rgba(24, 23, 21, 0.10); opacity: 0; transition: opacity 0.12s;
+    }
+    .popover.show { opacity: 1; }
+    [hidden] { display: none !important; }
+
+    @media (max-width: 780px) {
+      .page { padding: 18px 16px 32px; }
+      .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat-cell { padding: 14px 10px; }
+      .stat-cell:nth-child(odd) { padding-left: 0; border-left: 0; }
+      .stat-cell:nth-child(n+3) { border-top: 1px solid var(--hairline); }
+      .main-split { grid-template-columns: 1fr; }
+      .col-left { padding: 18px 0; border-right: 0; border-bottom: 1px solid var(--hairline); }
+      .col-right { padding: 18px 0; }
+      .audit-body { grid-template-columns: 1fr; }
+      .entry-row { grid-template-columns: 1fr; gap: 3px; }
+    }
+  </style>
+</head>
+<body data-report-state="@@report_state">
+  <section class="page template-help">
+    <h1>DailyTrack 报告模板</h1>
+    <p>请打开 <code>reports</code> 目录中生成的 HTML 报告。</p>
+    <p>生成新报告时，在项目根目录运行 <code>python -m life_os report html reports/dailytrack.html</code>。</p>
+  </section>
+
+  <div class="page report-page">
+    <header class="masthead">
+      <div>
+        <div class="brand-row">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <path d="M8 9h8M8 13h5M8 17h3" stroke-linecap="round"/>
+          </svg>
+          <h1>DailyTrack</h1>
+        </div>
+        <div id="window-sub" class="window-sub mono"></div>
+        <p id="tz-warning" class="warning" hidden>指定的时区不可用，已按本机时区统计。请检查本机时区设置或重新指定 --timezone。</p>
+      </div>
+      <div class="controls">
+        <div id="live-pill" class="live-pill" hidden>
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="live-text" data-value="provisional"></span>
+        </div>
+        <div class="seg" id="period-seg" role="group" aria-label="统计周期">
+          <button type="button" data-days="7" class="active" aria-pressed="true">近 7 天</button>
+          <button type="button" data-days="30" aria-pressed="false">近 30 天</button>
+        </div>
+        <label class="sr-only" for="module">模块</label>
+        <select id="module" class="module-select">
+          <option value="all">全部模块</option>
+          @@options
+        </select>
+      </div>
+    </header>
+
+    <noscript><p class="warning">请启用 JavaScript 以渲染离线复盘报告与交互图表。</p></noscript>
+
+    <main>
+      <section id="stat-strip" class="stat-strip" aria-label="核心指标"></section>
+
+      <section class="main-split">
+        <div class="col-left">
+          <div class="sec-head">
+            <h2 class="sec-title" id="left-title">时长趋势</h2>
+            <div class="tab-inline" id="chart-tabs">
+              <button type="button" id="tab-duration" class="active">时长趋势</button>
+              <button type="button" id="tab-matrix">活动节律</button>
+            </div>
+          </div>
+          <div id="view-duration"></div>
+          <div id="view-matrix" hidden></div>
+        </div>
+
+        <div class="col-right">
+          <div class="sec-head">
+            <h2 class="sec-title">模块投入与状态</h2>
+            <span id="mod-period-label" class="mono" style="font-size:12px;color:var(--ink-muted)">近 7 天</span>
+          </div>
+          <div id="prop-bar" class="prop-bar" hidden></div>
+          <ul id="mod-list" class="mod-list"></ul>
+          <button id="fold-hint" class="fold-hint" type="button" hidden></button>
+        </div>
+      </section>
+
+      <section class="journal-sec">
+        <div class="journal-head">
+          <h2 class="sec-title">近期记录与时间流</h2>
+          <div class="journal-tools">
+            <button id="clear-filter" class="filter-chip" type="button" hidden></button>
+            <div class="seg" id="kind-tabs" role="group" aria-label="记录类型筛选">
+              <button type="button" data-kind="all" class="active" aria-pressed="true">全部</button>
+              <button type="button" data-kind="session" id="btn-only-session" aria-pressed="false">仅计时</button>
+              <button type="button" data-kind="activity" aria-pressed="false">仅活动</button>
+            </div>
+          </div>
+        </div>
+        <ol id="timeline" class="timeline"></ol>
+      </section>
+
+      <details id="audit-drawer" class="audit-drawer">
+        <summary>数据审计与核对账本 · 4 档证据状态 · 本地 SQLite</summary>
+        <div class="audit-body">
+          <table class="audit-table mono" aria-label="本期记录的核对状态">
+            <thead>
+              <tr><th>类型</th><th>未知</th><th>未核验</th><th>已确认</th><th>已核验</th></tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+          <div class="audit-notes" id="audit-notes"></div>
+        </div>
+      </details>
+    </main>
+  </div>
+
+  <div id="popover" class="popover" role="tooltip"></div>
+  <script type="application/json" id="dailytrack-data">@@data_json</script>
+  <script>
+    (function () {
+      if (document.body.dataset.reportState !== "rendered") return;
+      const DATA = JSON.parse(document.getElementById("dailytrack-data").textContent);
+      const MOD_BY_ID = Object.fromEntries(DATA.modules.map((m) => [m.id, m]));
+      const ROOT_MODULES = DATA.modules.filter((m) => m.depth === 0);
+
+      const $ = (id) => document.getElementById(id);
+      const popover = $("popover");
+      const COLORS = ["#1F4D3B", "#3B5B78", "#4A7C59", "#6B8E78", "#7A6A53", "#8C5A3C"];
+      const state = { days: "7", module: "all", leftTab: "auto", selectedDay: null, kind: "all" };
+
+      function el(tag, cls, text) {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
+      }
+
+      function timeNode(instant, label) {
+        const time = el("time", "", label);
+        time.dateTime = instant;
+        return time;
+      }
+
+      function activeSubtreeSet() {
+        if (state.module === "all") return null;
+        const m = MOD_BY_ID[state.module];
+        return new Set(m ? m.subtree_ids : [state.module]);
+      }
+
+      function currentPeriod() { return DATA.periods[state.days]; }
+
+      function moduleScope(id) {
+        const p = currentPeriod();
+        return p.subtree_scopes[id] || p.scopes[id];
+      }
+
+      function currentScope() { return moduleScope(state.module); }
+
+      function showPop(e, title, lines) {
+        popover.replaceChildren(el("div", "", title));
+        popover.firstChild.style.fontWeight = "700";
+        lines.forEach((l) => {
+          const d = el("div", "", l);
+          d.style.color = "var(--ink-muted)";
+          popover.append(d);
+        });
+        popover.classList.add("show");
+        popover.style.left = Math.max(0, Math.min(e.clientX + 14, window.innerWidth - popover.offsetWidth - 8)) + "px";
+        popover.style.top = Math.max(0, Math.min(e.clientY + 14, window.innerHeight - popover.offsetHeight - 8)) + "px";
+      }
+      function hidePop() { popover.classList.remove("show"); }
+
+      function renderHeader() {
+        const w = currentPeriod().window;
+        const m = MOD_BY_ID[state.module];
+        const modName = state.module === "all" ? "全部模块" : (m ? (m.subtree_ids.length > 1 ? `${m.label}（含子模块）` : m.label) : "全部模块");
+        $("window-sub").replaceChildren(`${modName} · `, timeNode(w.start_at, w.start_label), " 至 ",
+          timeNode(w.end_at, w.end_label));
+        $("tz-warning").hidden = !w.timezone_warning;
+        $("mod-period-label").textContent = `近 ${w.days} 天`;
+
+        const s = currentScope();
+        const hasProv = s.provisional_status === "data" && s.provisional_text;
+        $("live-pill").hidden = !hasProv;
+        $("live-text").textContent = hasProv ? s.provisional_text : "";
+      }
+
+      function renderStats() {
+        const s = currentScope();
+        const hasTiming = s.closed_status === "data";
+        const activeDays = s.daily.filter((d) => d.has_data).length;
+        const firstMetric = s.metrics[0];
+
+        const cells = hasTiming ? [
+          { val: s.closed_text, label: "已记录时长", sub: s.closed_microseconds === 0 ? "已记录零时长" : "按起止时间统计", cls: "is-primary", dv: "closed" },
+          { val: `${s.session_count} / ${s.activity_count}`, label: "计时记录 · 活动日志", sub: "两类记录统一进入时间流", cls: "", dv: "sessions" },
+          firstMetric
+            ? { val: `${firstMetric.value_text}${firstMetric.unit ? " " + firstMetric.unit : ""}`, label: firstMetric.name, sub: `聚合口径：${firstMetric.aggregation}`, cls: "" }
+            : { val: `${activeDays} / ${state.days} 天`, label: "有计时记录天数", sub: "仅统计已闭合时段", cls: "" },
+          { val: String(s.activity_count), label: "纳入活动条目", sub: s.unknown_time ? `另有 ${s.unknown_time} 条时刻未知` : "均含明确发生时间", cls: "", dv: "activities" }
+        ] : [
+          { val: String(s.activity_count), label: "纳入活动与回执", sub: s.unknown_time ? `另有 ${s.unknown_time} 条时刻未知` : "均含明确发生时间", cls: "is-primary", dv: "activities" },
+          firstMetric
+            ? { val: `${firstMetric.value_text}${firstMetric.unit ? " " + firstMetric.unit : ""}`, label: firstMetric.name, sub: `聚合口径：${firstMetric.aggregation}`, cls: "" }
+            : { val: String(s.completion_counts.complete || 0), label: "明确完成条目", sub: `${s.completion_counts.partial ? `部分 ${s.completion_counts.partial} · ` : ""}未做 ${s.completion_counts.incomplete || 0} · 未知 ${s.completion_counts.unknown || 0}`, cls: "" },
+          { val: String(s.session_count), label: "计时记录数", sub: "含进行中会话", cls: "", dv: "sessions" },
+          { val: "—", label: "已记录时长", sub: "本期无闭合时段", cls: "is-muted", dv: "closed" }
+        ];
+
+        const strip = $("stat-strip");
+        strip.replaceChildren();
+        cells.forEach((c) => {
+          const cell = el("div", "stat-cell " + c.cls);
+          const v = el("div", "stat-val serif-num", c.val);
+          if (c.dv) v.dataset.value = c.dv;
+          cell.append(v, el("div", "stat-label", c.label), el("div", "stat-sub", c.sub));
+          strip.append(cell);
+        });
+      }
+
+      function renderDurationChart() {
+        const box = $("view-duration");
+        const daily = currentScope().daily;
+        const maxUs = Math.max(...daily.map((d) => d.closed_microseconds), 60_000_000);
+        const W = 520, H = 152, topPad = 18, botPad = 24, chartH = H - topPad - botPad;
+        const step = W / daily.length;
+        const bw = daily.length > 10 ? Math.max(6, step * 0.62) : 28;
+        const ns = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("class", "chart-svg");
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+        const defs = document.createElementNS(ns, "defs");
+        defs.innerHTML = `<pattern id="hatch-pine" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+          <rect width="6" height="6" fill="rgba(31,77,59,0.10)"/>
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#1F4D3B" stroke-width="2"/>
+        </pattern>`;
+        svg.append(defs);
+
+        const base = document.createElementNS(ns, "line");
+        base.setAttribute("x1", "0"); base.setAttribute("x2", String(W));
+        base.setAttribute("y1", String(H - botPad)); base.setAttribute("y2", String(H - botPad));
+        base.setAttribute("stroke", "#E3DED6");
+        svg.append(base);
+
+        daily.forEach((d, i) => {
+          const cx = i * step + step / 2;
+          const hasPos = d.has_data && d.closed_microseconds > 0;
+          const bh = hasPos ? Math.max(4, (d.closed_microseconds / maxUs) * chartH) : 2;
+          const y = H - botPad - bh;
+
+          const g = document.createElementNS(ns, "g");
+          g.setAttribute("class", "bar-hit" + (state.selectedDay && state.selectedDay !== d.date ? " dimmed" : ""));
+          g.dataset.date = d.date;
+          const rect = document.createElementNS(ns, "rect");
+          rect.setAttribute("x", String(cx - bw / 2)); rect.setAttribute("y", String(y));
+          rect.setAttribute("width", String(bw)); rect.setAttribute("height", String(bh));
+          rect.setAttribute("rx", "2");
+          rect.setAttribute("fill", hasPos ? (d.incomplete ? "url(#hatch-pine)" : "#1F4D3B") : "#D8D3CA");
+          if (hasPos && d.incomplete) { rect.setAttribute("stroke", "#1F4D3B"); rect.setAttribute("stroke-width", "1.2"); }
+          g.append(rect);
+
+          if (daily.length <= 7 || i % 5 === 0 || i === daily.length - 1) {
+            const tx = document.createElementNS(ns, "text");
+            tx.setAttribute("x", String(cx)); tx.setAttribute("y", String(H - 6));
+            tx.setAttribute("text-anchor", "middle"); tx.setAttribute("font-size", "10.5");
+            tx.setAttribute("fill", state.selectedDay === d.date ? "#1F4D3B" : "#6B675F");
+            tx.setAttribute("class", "mono");
+            tx.textContent = d.label + (d.incomplete ? "·今" : "");
+            g.append(tx);
+          }
+
+          g.addEventListener("click", () => { state.selectedDay = state.selectedDay === d.date ? null : d.date; renderAll(); });
+          g.addEventListener("mousemove", (e) => showPop(e, `${d.date}${d.incomplete ? "（今日未结束）" : ""}`, [
+            d.has_data ? `已记录：${d.minutes_short} 分钟` : "当日无已记录计时时段"
+          ]));
+          g.addEventListener("mouseleave", hidePop);
+          svg.append(g);
+        });
+
+        const legend = el("div", "legend");
+        legend.innerHTML = `<span><i class="sym-complete" style="width:10px;height:10px"></i>已记录时长</span>
+          <span>斜线为今日 · 点击柱体筛选时间流</span>`;
+        box.replaceChildren(svg, legend);
+      }
+
+      function scheduleStateFor(schedule, isoDay) {
+        if (!schedule || !isoDay) return null;
+        const rules = Array.isArray(schedule) ? schedule : [schedule];
+        let active = null;
+        for (const r of rules) {
+          if (!r || typeof r.effective_from !== "string" || !Array.isArray(r.weekdays)) continue;
+          if (r.effective_from <= isoDay && (!active || r.effective_from > active.effective_from)) active = r;
+        }
+        if (!active) return null;
+        const parts = String(isoDay).split("-").map(Number);
+        if (parts.length !== 3) return null;
+        const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+        const isoDow = ((dt.getUTCDay() + 6) % 7) + 1;
+        return active.weekdays.includes(isoDow) ? "scheduled" : "unscheduled";
+      }
+
+      function renderMatrix() {
+        const box = $("view-matrix");
+        const p = currentPeriod();
+        const days = currentScope().daily.slice(-7);
+        const activeDates = new Set(days.map((day) => day.date));
+        const acts = p.records.activities.filter((a) => activeDates.has(a.date));
+        const subSet = activeSubtreeSet();
+
+        const visibleModules = subSet ? DATA.modules.filter((m) => subSet.has(m.id)) : ROOT_MODULES;
+        if (!visibleModules.length) {
+          box.replaceChildren(el("p", "mod-meta", "暂无模块。"));
+          return;
+        }
+        const grid = el("div", "matrix-grid");
+        grid.append(el("div", ""));
+        days.forEach((d) => {
+          const b = el("button", "m-day-btn mono" + (state.selectedDay === d.date ? " selected" : ""), d.label.slice(3));
+          b.type = "button";
+          b.dataset.date = d.date;
+          b.setAttribute("aria-label", d.date);
+          b.setAttribute("aria-pressed", String(state.selectedDay === d.date));
+          b.onclick = () => { state.selectedDay = state.selectedDay === d.date ? null : d.date; renderAll(); };
+          grid.append(b);
+        });
+
+        const cellAria = {
+          complete: "完成",
+          partial: "部分",
+          incomplete: "未做",
+          recorded: "活动无需完成反馈",
+          awaiting: "已排待反馈",
+          unscheduled: "明确未排",
+          prestart: "尚未建立该模块",
+          unknown: "状态未知",
+          blank: "今天暂无记录或排期信息",
+        };
+
+        visibleModules.forEach((m) => {
+          const prefix = m.depth ? "└ " : "";
+          const lbl = el("div", "m-row-label" + (m.depth ? " is-child" : ""), prefix + m.label);
+          lbl.dataset.module = m.id;
+          if (m.depth) lbl.style.paddingLeft = `${m.depth * 10}px`;
+          lbl.onclick = () => {
+            state.module = state.module === m.id ? "all" : m.id;
+            $("module").value = state.module;
+            renderAll();
+          };
+          grid.append(lbl);
+
+          const isRollup = m.depth === 0 || m.subtree_ids.length > 1;
+          days.forEach((d) => {
+            const hits = acts.filter((a) => m.subtree_ids.includes(a.module_id) && a.date === d.date);
+            const isPreStart = Boolean(m.since && d.date < m.since && !hits.length);
+            const hasC = hits.some((h) => h.completion_status === "complete");
+            const hasP = hits.some((h) => h.completion_status === "partial");
+            const hasI = hits.some((h) => h.completion_status === "incomplete");
+            let st;
+            if (hits.length) {
+              if (hasC && isRollup) st = "complete";
+              else if (hasP || (hasC && hasI)) st = "partial";
+              else if (hasC) st = "complete";
+              else if (hasI) st = "incomplete";
+              else if (hits.every((h) => h.completion_status === null)) st = "recorded";
+              else st = "unknown";
+            } else if (isPreStart) {
+              st = "prestart";
+            } else {
+              const sched = scheduleStateFor(m.schedule, d.date);
+              if (sched === "unscheduled") st = "unscheduled";
+              else if (sched === "scheduled") st = "awaiting";
+              else st = d.date === DATA.generated_day ? "blank" : "unknown";
+            }
+
+            const cell = el("div", "m-cell" + (state.selectedDay && state.selectedDay !== d.date ? " dimmed" : ""));
+            cell.dataset.date = d.date;
+            cell.dataset.module = m.id;
+            cell.dataset.status = st;
+            cell.setAttribute("aria-label", `${d.date} · ${m.name} · ${cellAria[st] || "未知"}`);
+            if (st !== "prestart" && st !== "unscheduled" && st !== "blank") cell.append(el("span", "sym-" + st));
+            cell.onclick = () => { state.selectedDay = state.selectedDay === d.date ? null : d.date; renderAll(); };
+            const emptyHint = st === "prestart" ? "当日尚未建立该模块"
+              : st === "unscheduled" ? "当日明确未排"
+              : st === "awaiting" ? "已排待反馈"
+              : st === "blank" ? cellAria.blank
+              : "当日无记录（历史无足够信息）";
+            cell.onmousemove = (e) => showPop(e, `${d.date} · ${m.name}`,
+              hits.length ? hits.map((h) => `${h.state_label || "已记录活动"} · ${h.title}${h.note ? "：" + h.note : ""}`)
+                : [emptyHint]);
+            cell.onmouseleave = hidePop;
+            grid.append(cell);
+          });
+        });
+        const legend = el("div", "legend");
+        legend.innerHTML = `<span><i class="sym-complete" style="width:10px;height:10px"></i>完成</span>
+          <span><i class="sym-partial" style="width:10px;height:10px"></i>部分</span>
+          <span><i class="sym-incomplete"></i>未做</span>
+          <span><i class="sym-awaiting"></i>待反馈</span>
+          <span><i class="sym-unknown" style="width:10px;height:10px"></i>信息不足</span>
+          <span><i class="sym-unscheduled"></i>未排</span>
+          <span><i class="sym-recorded"></i>活动无需完成反馈</span>`;
+        box.replaceChildren(grid, legend);
+      }
+
+      function renderModules() {
+        const totalUs = currentPeriod().scopes.all.closed_microseconds;
+        const expandedRoot = ROOT_MODULES.find((m) => m.subtree_ids.includes(state.module));
+        const expandedIds = new Set(expandedRoot?.subtree_ids);
+        const visibleModules = DATA.modules.filter((m) =>
+          m.depth === 0 || (expandedIds.has(m.id) && m.effective_state === "active")
+        );
+        const foldedList = DATA.modules.filter((m) => m.depth > 0 && m.effective_state !== "active");
+
+        const propBar = $("prop-bar");
+        const rootTimed = ROOT_MODULES.filter((m) => m.effective_state === "active")
+          .map((m) => moduleScope(m.id)).filter((s) => s.closed_microseconds > 0);
+        if (totalUs > 0 && rootTimed.length) {
+          propBar.hidden = false;
+          propBar.replaceChildren();
+          rootTimed.forEach((scope, idx) => {
+            const seg = el("div", "");
+            seg.style.width = `${(scope.closed_microseconds / totalUs) * 100}%`;
+            seg.style.background = COLORS[idx % COLORS.length];
+            propBar.append(seg);
+          });
+        } else {
+          propBar.hidden = true;
+        }
+
+        const ul = $("mod-list");
+        ul.replaceChildren();
+        if (!visibleModules.length) ul.append(el("li", "mod-meta", "暂无模块。"));
+        visibleModules.forEach((m) => {
+          const scope = moduleScope(m.id);
+          const li = el("li", "mod-item" + (m.depth ? " is-child" : "") + (state.module === m.id ? " selected" : ""));
+          li.dataset.module = m.id;
+          const left = el("div", "");
+          if (m.depth) left.style.paddingLeft = `${Math.min(m.depth * 14, 56)}px`;
+          left.append(el("div", "mod-name", (m.depth ? "└ " : "") + m.label));
+          const subParts = [];
+          if (scope.activity_count) subParts.push(`${scope.activity_count} 条活动`);
+          if (scope.session_count) subParts.push(`${scope.session_count} 次计时`);
+          if (m.depth === 0 && m !== expandedRoot) {
+            const count = m.subtree_ids.slice(1).filter((id) => MOD_BY_ID[id].effective_state === "active").length;
+            if (count) subParts.push(`含 ${count} 个子模块`);
+          }
+          left.append(el("div", "mod-meta", subParts.join(" · ") || "无明细"));
+
+          const rightVal = scope.closed_status === "data" ? scope.closed_text : `${scope.activity_count} 条`;
+          li.append(left, el("span", "mod-val mono", rightVal));
+          li.onclick = () => {
+            state.module = state.module === m.id ? "all" : m.id;
+            $("module").value = state.module;
+            renderAll();
+          };
+          ul.append(li);
+        });
+
+        const hint = $("fold-hint");
+        if (foldedList.length) {
+          hint.hidden = false;
+          hint.textContent = `查看 ${foldedList.length} 个折叠模块`;
+          hint.onclick = () => { const d = $("audit-drawer"); d.open = true; d.querySelector("summary").focus(); };
+        } else {
+          hint.hidden = true;
+        }
+        return foldedList;
+      }
+
+      function renderTimeline() {
+        const p = currentPeriod();
+        const subSet = activeSubtreeSet();
+        const hasSessions = currentScope().session_count > 0;
+        $("btn-only-session").hidden = !hasSessions;
+        if (!hasSessions && state.kind === "session") state.kind = "all";
+        $("kind-tabs").querySelectorAll("button").forEach((b) => setPressed(b, b.dataset.kind === state.kind));
+
+        const chip = $("clear-filter");
+        const parts = [];
+        if (state.selectedDay) parts.push(`日期 ${state.selectedDay}`);
+        if (state.module !== "all" && MOD_BY_ID[state.module]) parts.push(MOD_BY_ID[state.module].name);
+        chip.hidden = !parts.length;
+        if (parts.length) chip.textContent = `筛选：${parts.join(" · ")} ×`;
+
+        const items = [];
+        if (state.kind !== "activity") {
+          p.records.sessions.forEach((r) => {
+            if ((!subSet || subSet.has(r.module_id)) && (!state.selectedDay || r.dates.includes(state.selectedDay))) items.push(r);
+          });
+        }
+        if (state.kind !== "session") {
+          p.records.activities.forEach((r) => {
+            if ((!subSet || subSet.has(r.module_id)) && (!state.selectedDay || r.date === state.selectedDay)) items.push(r);
+          });
+        }
+
+        const grouped = new Map();
+        items.sort((a, b) => b.date.localeCompare(a.date) || b.sort_at.localeCompare(a.sort_at)).forEach((r) => {
+          const key = state.selectedDay || r.date;
+          if (!grouped.has(key)) grouped.set(key, []);
+          grouped.get(key).push(r);
+        });
+
+        const ol = $("timeline");
+        ol.replaceChildren();
+        if (!grouped.size) { ol.append(el("li", "mod-meta", "当前筛选条件下暂无记录。")); return; }
+        grouped.forEach((rows, dateKey) => {
+          const grp = el("li", "day-group");
+          grp.append(el("span", "day-node"), el("div", "day-title mono", dateKey));
+          const list = el("ul", "entry-list");
+          rows.forEach((r) => {
+            const li = el("li", "entry-row");
+            li.dataset.kind = r.kind;
+            li.dataset.module = r.module_id;
+            li.dataset.evidence = r.evidence_status;
+            if (r.completion_status) li.dataset.completion = r.completion_status;
+            const tagCls = r.kind === "session" ? "session" : (r.completion_status || "unknown");
+            const tagText = r.kind === "session" ? "计时" : (r.state_label || "活动");
+            const body = el("div", "");
+            body.append(el("div", "", `${r.module_label} · ${r.title}`));
+            const sub = el("div", "entry-sub mono");
+            if (r.kind === "session") {
+              sub.append(`${r.duration_text} · ${r.state_label} · ${r.evidence_label}`);
+              r.intervals.forEach((i) => sub.append(el("br"), i.text));
+            } else {
+              sub.append(timeNode(r.occurred_iso, r.occurred_label), ` · ${r.evidence_label}`, r.note ? ` · ${r.note}` : "");
+            }
+            body.append(sub);
+            li.append(el("span", "tag " + tagCls, tagText), body);
+            list.append(li);
+          });
+          grp.append(list);
+          ol.append(grp);
+        });
+      }
+
+      function renderAudit(foldedModules) {
+        const s = currentScope();
+        const tbody = $("audit-tbody");
+        tbody.replaceChildren();
+        [["计时记录", s.evidence.sessions], ["活动日志", s.evidence.activities]].forEach(([label, counts]) => {
+          const tr = el("tr");
+          tr.append(el("th", "", label));
+          ["unknown", "unverified", "confirmed", "verified"].forEach((k) => {
+            const td = el("td", "", String(counts[k] || 0));
+            td.dataset.evidence = k;
+            tr.append(td);
+          });
+          tbody.append(tr);
+        });
+
+        const notes = $("audit-notes");
+        notes.replaceChildren();
+        if (s.unknown_time) {
+          const p = el("p");
+          p.append("有 ");
+          const strong = el("strong", "", String(s.unknown_time));
+          strong.dataset.value = "unknown-time";
+          p.append(strong, " 条活动没记发生时间，未计入本期。");
+          notes.append(p);
+        }
+        notes.append(el("p", "", "重叠计时累加。反馈缺失时显示「未知」。"));
+        if (foldedModules.length) notes.append(el("p", "", `折叠模块：${foldedModules.map((m) => m.label).join("、")}`));
+        const source = el("p", "mono");
+        source.append("本地 SQLite · 当前最新修订 · 生成于 ", timeNode(DATA.generated_at, DATA.generated_label), `（${DATA.zone_label}）`);
+        notes.append(source);
+      }
+
+      function setPressed(button, active) {
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+
+      function renderAll() {
+        hidePop();
+        const s = currentScope();
+        const hasTiming = s.closed_status === "data";
+        const activeTab = hasTiming && state.leftTab !== "matrix" ? "duration" : "matrix";
+        $("chart-tabs").hidden = !hasTiming;
+        setPressed($("tab-duration"), activeTab === "duration");
+        setPressed($("tab-matrix"), activeTab === "matrix");
+        $("view-duration").hidden = activeTab !== "duration";
+        $("view-matrix").hidden = activeTab !== "matrix";
+        $("left-title").textContent = activeTab === "duration" ? "时长趋势（逐日）" : "活动节律矩阵（最近 7 天）";
+
+        renderHeader();
+        renderStats();
+        if (activeTab === "duration") renderDurationChart();
+        else renderMatrix();
+        const foldedModules = renderModules();
+        renderTimeline();
+        renderAudit(foldedModules);
+      }
+
+      $("period-seg").querySelectorAll("button").forEach((b) => {
+        b.onclick = () => {
+          state.days = b.dataset.days;
+          state.selectedDay = null;
+          $("period-seg").querySelectorAll("button").forEach((x) => setPressed(x, x === b));
+          renderAll();
+        };
+      });
+      $("module").onchange = (e) => { state.module = e.target.value; renderAll(); };
+      $("tab-duration").onclick = () => { state.leftTab = "duration"; renderAll(); };
+      $("tab-matrix").onclick = () => { state.leftTab = "matrix"; renderAll(); };
+      $("clear-filter").onclick = () => { state.selectedDay = null; state.module = "all"; $("module").value = "all"; renderAll(); };
+      $("kind-tabs").querySelectorAll("button").forEach((b) => {
+        b.onclick = () => {
+          state.kind = b.dataset.kind;
+          renderTimeline();
+        };
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
