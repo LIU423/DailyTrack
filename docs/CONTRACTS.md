@@ -486,8 +486,16 @@ One embedded `#dailytrack-data` JSON payload supplies the aggregates, module tre
 - 浏览器会话通过一次性链接 `/?k=<WIDGET_KEY>` 或 `POST /auth` 建立 `HttpOnly; SameSite=Lax`（HTTPS 下附带 `Secure`）Cookie 并 302/303 重定向至不含密钥的 `/`；未鉴权浏览器访问返回 `401` 解锁页，错误密钥或未鉴权 `?format=json` 请求返回 `403`。所有数据响应强制携带 `Cache-Control: private, no-store, max-age=0`、`X-Robots-Tag: noindex, nofollow` 与 `Referrer-Policy: no-referrer`。
 - 可选 Notion `Advice` 表（`destination.advice_data_source_id` 与服务端 `ADVICE_DATA_SOURCE_ID` 指向同一数据源）仅含四个属性：`title`（title，脱敏重点）、`target_date`（rich_text，统计时区 `YYYY-MM-DD`）、`bullets`（rich_text，真实换行分隔，1–5 条行动）、`generated_at`（date，实际 UTC 分钟生成时刻）。GPT 写入属性并回读。PWA 优先按统计时区的当天日期精确查询并完整分页。查全后没有唯一有效今日卡时，保留带标签的未来／过去回退。今日查询失败或结果不完整时隐藏 Advice。AI 建议只用于展示。
 
+## M12-A local planning preview
+
+See the [versioned day plan and focus evidence contract](ELASTIC_PLANNING_CONTRACT.md) for the local `planning preview` input, output and synthetic display fixtures. M12-A uses the existing activity confirmation fields and CLI response envelope.
+
 ## Extension rule
 
 Add a command only with a validated payload type, response/error shape and targeted tests. An incompatible envelope change increments its schema version and documents compatibility; changes to stored DB schema, exchange format or metric definition use their own versions. Do not pretend a version field alone implements backward compatibility.
 
 Future transports may add delivery metadata outside this envelope without changing business semantics. Never make chat text, email bodies or NFC contents executable instructions. NFC triggers should resolve opaque non-secret identifiers locally; credentials stay outside the tag and repository.
+
+## M12-C 弹性计划闭环
+
+[M12 v1 契约](ELASTIC_PLANNING_CONTRACT.md#m12-c-本机写入与同步) 定义可选本机 `planning_manifest`、受控的 Inbox `focus_ref` 及 Widget State 可选 `planning`／`planning_days` 白名单。未配置时沿用旧快照与旧 Inbox。Advice 继续使用原四字段；命令与回执继续使用现有 v1 契约。运行时入口为 `life-os notion prompt --template planning`，使用方法见 [Notion 工作流](NOTION_WORKFLOW.md#m12-c-弹性计划与重点回执模板)。

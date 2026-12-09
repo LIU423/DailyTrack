@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "timezone": "Asia/Shanghai",
+  "weekly": {},
+  "exceptions": [
+    {"start_date": "2025-06-27", "end_date": "2025-06-27", "mode": "rest_pm"},
+    {"start_date": "2025-06-29", "end_date": "2025-07-01", "mode": "rest"},
+    {"start_date": "2025-07-04", "end_date": "2025-07-04", "mode": "rest_am"}
+  ],
+  "plans": [
+    {"date": "2025-06-27", "revision": 1, "issued_at": "2025-06-27T08:00:00+08:00", "focus": {"delivery_id": "00000000-0000-4000-8000-000000000001", "label": "整理一页样例笔记"}},
+    {"date": "2025-06-30", "revision": 1, "issued_at": "2025-06-29T08:00:00+08:00", "focus": {"delivery_id": "00000000-0000-4000-8000-000000000002", "label": "合成的旧安排"}},
+    {"date": "2025-07-02", "revision": 1, "issued_at": "2025-07-02T08:00:00+08:00", "focus": null},
+    {"date": "2025-07-03", "revision": 1, "issued_at": "2025-07-03T08:00:00+08:00", "focus": {"delivery_id": "00000000-0000-4000-8000-000000000003", "label": "提交一份样例申请"}},
+    {"date": "2025-07-03", "revision": 2, "issued_at": "2025-07-03T12:00:00+08:00", "focus": {"delivery_id": "00000000-0000-4000-8000-000000000004", "label": "发布一页样例简介"}},
+    {"date": "2025-07-04", "revision": 1, "issued_at": "2025-07-03T13:00:00+08:00", "focus": {"delivery_id": "00000000-0000-4000-8000-000000000005", "label": "提交样例绘图"}}
+  ]
+}

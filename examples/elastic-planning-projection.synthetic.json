@@ -1,0 +1,200 @@
+[
+  {
+    "case": "half_day_no_evidence",
+    "render_at": "2025-06-27T02:00:00Z",
+    "use_for_today": true,
+    "projection": {
+      "schema_version": 1,
+      "marker": "DAILYTRACK_ELASTIC_PLANNING_V1",
+      "timezone": "Asia/Shanghai",
+      "as_of": "2025-06-27T02:00:00Z",
+      "date": "2025-06-27",
+      "day_mode": "rest_pm",
+      "plan_revision": 1,
+      "focus": {
+        "delivery_id": "00000000-0000-4000-8000-000000000001",
+        "label": "整理一页样例笔记",
+        "evidence_ref": "dailytrack:focus:v1:2025-06-27:1:00000000-0000-4000-8000-000000000001"
+      },
+      "focus_status": "unknown",
+      "warnings": []
+    }
+  },
+  {
+    "case": "range_rest_hides_prior_plan",
+    "render_at": "2025-06-30T11:00:00Z",
+    "use_for_today": true,
+    "projection": {
+      "schema_version": 1,
+      "marker": "DAILYTRACK_ELASTIC_PLANNING_V1",
+      "timezone": "Asia/Shanghai",
+      "as_of": "2025-06-30T11:00:00Z",
+      "date": "2025-06-30",
+      "day_mode": "rest",
+      "plan_revision": null,
+      "focus": null,
+      "focus_status": "rest",
+      "warnings": []
+    }
+  },
+  {
+    "case": "explicitly_unplanned",
+    "render_at": "2025-07-02T11:00:00Z",
+    "use_for_today": true,
+    "projection": {
+      "schema_version": 1,
+      "marker": "DAILYTRACK_ELASTIC_PLANNING_V1",
+      "timezone": "Asia/Shanghai",
+      "as_of": "2025-07-02T11:00:00Z",
+      "date": "2025-07-02",
+      "day_mode": "work",
+      "plan_revision": 1,
+      "focus": null,
+      "focus_status": "unplanned",
+      "warnings": []
+    }
+  },
+  {
+    "case": "revision_one_complete",
+    "render_at": "2025-07-03T03:00:00Z",
+    "use_for_today": true,
+    "projection": {
+      "schema_version": 1,
+      "marker": "DAILYTRACK_ELASTIC_PLANNING_V1",
+      "timezone": "Asia/Shanghai",
+      "as_of": "2025-07-03T03:00:00Z",
+      "date": "2025-07-03",
+      "day_mode": "work",
+      "plan_revision": 1,
+      "focus": {
+        "delivery_id": "00000000-0000-4000-8000-000000000003",
+        "label": "提交一份样例申请",
+        "evidence_ref": "dailytrack:focus:v1:2025-07-03:1:00000000-0000-4000-8000-000000000003"
+      },
+      "focus_status": "complete",
+      "warnings": []
+    }
+  },
+  {
+    "case": "changed_focus_awaits_evidence",
+    "render_at": "2025-07-03T07:00:00Z",
+    "use_for_today": true,
+    "projection": {
+      "schema_version": 1,
+      "marker": "DAILYTRACK_ELASTIC_PLANNING_V1",
+      "timezone": "Asia/Shanghai",
+      "as_of": "2025-07-03T07:00:00Z",
+      "date": "2025-07-03",
+      "day_mode": "work",
+      "plan_revision": 2,
+      "focus": {
+        "delivery_id": "00000000-0000-4000-8000-000000000004",
+        "label": "发布一页样例简介",
+        "evidence_ref": "dailytrack:focus:v1:2025-07-03:2:00000000-0000-4000-8000-000000000004"
+      },
+      "focus_status": "unknown",
+      "warnings": []
+    }
+  },
+  {
+    "case": "revised_focus_complete",
+    "render_at": "2025-07-03T11:00:00Z",
+    "use_for_today": true,
+    "projection": {
+      "schema_version": 1,
+      "marker": "DAILYTRACK_ELASTIC_PLANNING_V1",
+      "timezone": "Asia/Shanghai",
+      "as_of": "2025-07-03T11:00:00Z",
+      "date": "2025-07-03",
+      "day_mode": "work",
+      "plan_revision": 2,
+      "focus": {
+        "delivery_id": "00000000-0000-4000-8000-000000000004",
+        "label": "发布一页样例简介",
+        "evidence_ref": "dailytrack:focus:v1:2025-07-03:2:00000000-0000-4000-8000-000000000004"
+      },
+      "focus_status": "complete",
+      "warnings": []
+    }
+  },
+  {
+    "case": "stale_completed_snapshot",
+    "render_at": "2025-07-04T01:00:00Z",
+    "use_for_today": false,
+    "projection": {
+      "schema_version": 1,
+      "marker": "DAILYTRACK_ELASTIC_PLANNING_V1",
+      "timezone": "Asia/Shanghai",
+      "as_of": "2025-07-03T11:00:00Z",
+      "date": "2025-07-03",
+      "day_mode": "work",
+      "plan_revision": 2,
+      "focus": {
+        "delivery_id": "00000000-0000-4000-8000-000000000004",
+        "label": "发布一页样例简介",
+        "evidence_ref": "dailytrack:focus:v1:2025-07-03:2:00000000-0000-4000-8000-000000000004"
+      },
+      "focus_status": "complete",
+      "warnings": []
+    }
+  },
+  {
+    "case": "half_day_explicitly_incomplete",
+    "render_at": "2025-07-04T11:00:00Z",
+    "use_for_today": true,
+    "projection": {
+      "schema_version": 1,
+      "marker": "DAILYTRACK_ELASTIC_PLANNING_V1",
+      "timezone": "Asia/Shanghai",
+      "as_of": "2025-07-04T11:00:00Z",
+      "date": "2025-07-04",
+      "day_mode": "rest_am",
+      "plan_revision": 1,
+      "focus": {
+        "delivery_id": "00000000-0000-4000-8000-000000000005",
+        "label": "提交样例绘图",
+        "evidence_ref": "dailytrack:focus:v1:2025-07-04:1:00000000-0000-4000-8000-000000000005"
+      },
+      "focus_status": "incomplete",
+      "warnings": []
+    }
+  },
+  {
+    "case": "future_plan_preview",
+    "render_at": "2025-07-03T11:00:00Z",
+    "use_for_today": false,
+    "projection": {
+      "schema_version": 1,
+      "marker": "DAILYTRACK_ELASTIC_PLANNING_V1",
+      "timezone": "Asia/Shanghai",
+      "as_of": "2025-07-03T11:00:00Z",
+      "date": "2025-07-04",
+      "day_mode": "rest_am",
+      "plan_revision": 1,
+      "focus": {
+        "delivery_id": "00000000-0000-4000-8000-000000000005",
+        "label": "提交样例绘图",
+        "evidence_ref": "dailytrack:focus:v1:2025-07-04:1:00000000-0000-4000-8000-000000000005"
+      },
+      "focus_status": "unknown",
+      "warnings": []
+    }
+  },
+  {
+    "case": "legacy_without_plan_manifest",
+    "render_at": "2025-07-04T11:00:00Z",
+    "use_for_today": false,
+    "projection": {
+      "schema_version": 1,
+      "marker": "DAILYTRACK_ELASTIC_PLANNING_V1",
+      "timezone": "UTC",
+      "as_of": "2025-07-04T11:00:00Z",
+      "date": "2025-07-04",
+      "day_mode": null,
+      "plan_revision": null,
+      "focus": null,
+      "focus_status": "unknown",
+      "warnings": []
+    }
+  }
+]

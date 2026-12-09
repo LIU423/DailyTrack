@@ -9,7 +9,7 @@ from uuid import UUID, uuid4
 from pydantic import ValidationError
 
 from . import (__version__, analytics, dashboard, exchange, notion, notion_api,
-               notion_dashboard, projection, service, storage)
+               notion_dashboard, planning, projection, service, storage)
 from .contracts import ContractError, load_json, parse
 
 
@@ -89,6 +89,15 @@ def parser():
     html.add_argument("--timezone", default=os.environ.get("LIFE_OS_TIMEZONE", "Asia/Shanghai"))
     html.add_argument("--as-of")
     html.add_argument("--config", help="optional local Notion config JSON for module schedule display")
+    planning_parser = sub.add_parser("planning", help="preview local day plans and explicit focus evidence")
+    planning_actions = planning_parser.add_subparsers(dest="operation", required=True, parser_class=Parser)
+    preview = planning_actions.add_parser("preview", help="read a v1 plan manifest and the local fact store")
+    preview.add_argument("--plan", help="UTF-8 planning manifest; omit for an unavailable planning fragment")
+    preview.add_argument("--date", help="reporting date in YYYY-MM-DD")
+    preview.add_argument("--as-of", help="source cutoff with an explicit UTC offset")
+    apply = planning_actions.add_parser("apply", help="atomically apply an approved v1 manifest candidate")
+    apply.add_argument("--plan", required=True, help="existing locally managed UTF-8 manifest")
+    apply.add_argument("--candidate", required=True, help="approved replacement UTF-8 manifest")
     notion_parser = sub.add_parser("notion", help="import Inbox activities or manage the outbound projection")
     operations = notion_parser.add_subparsers(dest="operation", required=True, parser_class=Parser)
     push = operations.add_parser("push")
@@ -109,7 +118,7 @@ def parser():
     prompt = operations.add_parser("prompt", help="generate a sanitized ChatGPT / Notion MCP workflow template")
     prompt.add_argument("--config", required=True, help="local Notion approval JSON")
     prompt.add_argument("--template", choices=notion_dashboard.WORKFLOW_TEMPLATES, default="project")
-    prompt.add_argument("--enable-writes", action="store_true", help="include write instructions in project or evening")
+    prompt.add_argument("--enable-writes", action="store_true", help="include write instructions in project, evening or planning")
     prompt.add_argument("--output", metavar="FILE", help="save to a new UTF-8 file instead of printing the prompt")
     return p
 
@@ -138,11 +147,14 @@ def notion_command(path, args):
     config_path = Path(args.config).expanduser().resolve()
     config = projection.Config.model_validate(load_json(config_path.read_text(encoding="utf-8")))
     if args.operation == "prompt":
-        result = notion_dashboard.build_prompt(path, config, template=args.template, enable_writes=args.enable_writes)
+        result = notion_dashboard.build_prompt(path, config, template=args.template, enable_writes=args.enable_writes,
+                                               config_path=config_path)
         if args.output is not None:
             result = {"destination": write_prompt_file(args.output, result["prompt"])}
     elif args.operation == "push" and args.dry_run:
-        batch = projection.export_projection(path, config.scope, args.as_of, inbox=config.inbox)
+        adapter = notion.Adapter(path, config, config_path=config_path)
+        cutoff = service.now() if args.as_of is None else args.as_of
+        batch = adapter.export_projection(config.scope, cutoff)
         preview = batch.preview()
         result = {"dry_run": True, "summary_status": "preview" if preview[projection.SUMMARY] else "paused",
                   "records": preview, "daily_7d": batch.daily_preview()}
@@ -154,15 +166,16 @@ def notion_command(path, args):
                 rendered = notion_dashboard.render_dashboard_blocks(batch, timezone_name=config.scope.timezone)
             result["dashboard"] = {"page_id": config.destination.dashboard_page_id, **rendered}
         if config.destination and config.destination.widget_state_page_id:
-            result["widget_snapshot"] = {
-                "page_id": config.destination.widget_state_page_id,
-                "snapshot": batch.matrix_preview(),
-            }
+            snapshot, planning_status = adapter.widget_snapshot(batch, planning_as_of=cutoff)
+            result["widget_snapshot"] = {"page_id": config.destination.widget_state_page_id, "snapshot": snapshot}
+            if config.planning_manifest is not None:
+                result["planning_status"] = planning_status
     elif args.operation == "upgrade-inbox":
         if not config.live_enabled or config.inbox is None:
             raise ContractError("NOTION_DISABLED", "Enable an approved Notion Inbox in the local configuration")
         client = notion_api.NotionClient(os.environ.get("NOTION_TOKEN"))
-        notion_api.upgrade_inbox_schema(client, config.inbox.data_source_id)
+        notion_api.upgrade_inbox_schema(client, config.inbox.data_source_id,
+                                      planning=config.planning_manifest is not None)
         result = {"complete": True, "inbox_data_source_id": config.inbox.data_source_id}
     else:
         if not config.live_enabled or (args.operation != "pull" and config.destination is None):
@@ -214,6 +227,17 @@ def main():
                 schedules = projection.extract_schedules(config)
             result = dashboard.write_report(path, args.destination, timezone_name=args.timezone,
                                             as_of=args.as_of, schedules=schedules)
+        elif args.action == "planning":
+            if args.operation == "apply":
+                destination = Path(args.plan).resolve()
+                current, replacement = planning.apply_manifest(destination, Path(args.candidate))
+                if replacement != current:
+                    notion.atomic_write(destination, (replacement.model_dump_json(indent=2) + "\n").encode("utf-8"))
+                detail = {"changed": replacement != current}
+            else:
+                manifest = planning.load_manifest(Path(args.plan).read_text(encoding="utf-8")) if args.plan else None
+                detail = planning.preview(path, manifest, day=args.date, as_of=args.as_of)
+            result = {"schema_version": 1, "status": "ok", "result": detail}
         elif args.action == "notion":
             result = notion_command(path, args)
         elif args.action == "exchange":

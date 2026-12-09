@@ -17,9 +17,9 @@ const IC = {
 };
 
 const LIGHT =
-  "--canvas:#F5F1E9;--paper:#FCFBF8;--paper2:#F0EBE1;--ink:#1B201D;--ink2:#545953;--ink3:#86877F;--rule:#E4DDD0;--rule2:#CDC4B2;--pine:#1F4D3B;--pine2:#2E6B53;--pinet:rgba(31,77,59,.085);--brass:#D4964B;--brassInk:#93601F;--brasst:rgba(212,150,75,.14);--inc:#D3CAB9;--note:#93AE9F;--hi:rgba(255,255,255,.95);--ground:rgba(70,55,30,.09);color-scheme:light;";
+  "--canvas:#F5F1E9;--paper:#FCFBF8;--paper2:#F0EBE1;--ink:#1B201D;--ink2:#545953;--ink3:#86877F;--rule:#E4DDD0;--rule2:#CDC4B2;--pine:#1F4D3B;--pine2:#2E6B53;--pinet:rgba(31,77,59,.085);--brass:#D4964B;--brassInk:#93601F;--brasst:rgba(212,150,75,.14);--inc:#D3CAB9;--note:#93AE9F;--rest-bg:rgba(104,126,114,.11);--rest-bdr:#8FA096;--rest-ink:#3D5146;--unplan-bg:rgba(134,135,127,.085);--unplan-bdr:#A4A196;--hi:rgba(255,255,255,.95);--ground:rgba(70,55,30,.09);color-scheme:light;";
 const DARK =
-  "--canvas:#151716;--paper:#1D211F;--paper2:#232825;--ink:#E6E4DE;--ink2:#A5AAA3;--ink3:#767C76;--rule:#2A302C;--rule2:#3A423D;--pine:#68A889;--pine2:#86C0A3;--pinet:rgba(104,168,137,.13);--brass:#D4964B;--brassInk:#E3AF6D;--brasst:rgba(212,150,75,.15);--inc:#3E4541;--note:#44705B;--hi:rgba(255,255,255,.05);--ground:rgba(0,0,0,.45);color-scheme:dark;";
+  "--canvas:#151716;--paper:#1D211F;--paper2:#232825;--ink:#E6E4DE;--ink2:#A5AAA3;--ink3:#767C76;--rule:#2A302C;--rule2:#3A423D;--pine:#68A889;--pine2:#86C0A3;--pinet:rgba(104,168,137,.13);--brass:#D4964B;--brassInk:#E3AF6D;--brasst:rgba(212,150,75,.15);--inc:#3E4541;--note:#44705B;--rest-bg:rgba(122,164,142,.13);--rest-bdr:#5D7B6C;--rest-ink:#9BB9A9;--unplan-bg:rgba(165,170,163,.09);--unplan-bdr:#6A716B;--hi:rgba(255,255,255,.05);--ground:rgba(0,0,0,.45);color-scheme:dark;";
 
 const BASE_CSS = `
 :root{${LIGHT}--lat-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI","Inter",system-ui;--num-font:"Newsreader Variable","New York","Iowan Old Style","Charter",Georgia,serif;--sans:var(--lat-sans),"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","Noto Sans",sans-serif;--serif:var(--num-font),"Songti SC","STSong","Noto Serif CJK SC",serif;--disp-font:"LXGW WenKai","LXGW WenKai Screen","PingFang SC","Microsoft YaHei",serif;--prose-font:"LXGW WenKai Screen","LXGW WenKai",var(--sans);--mono:"JetBrains Mono Variable","SF Mono","Cascadia Mono",ui-monospace,Menlo,Consolas,monospace;--ease:cubic-bezier(.2,0,0,1)}
@@ -213,7 +213,61 @@ main{margin-left:208px;padding:26px 44px 72px}
 .pulse{animation:pulse 2.4s var(--ease) infinite}
 .cap{display:flex;gap:6px 18px;flex-wrap:wrap;font:11.5px var(--mono);color:var(--ink3);margin-top:10px}
 .cap b{color:var(--ink);font-weight:600}
-/* advice */
+/* advice & elastic planning */
+.adv-stack{display:flex;flex-direction:column;gap:12px}
+.plan-card{padding:18px 20px 16px;border:1px solid var(--rule);transition:border-color 150ms var(--ease)}
+.plan-card.is-complete{border:1.5px solid var(--pine);background:linear-gradient(180deg,var(--pinet) 0%,transparent 58%),var(--paper)}
+.plan-card.is-rest{border-color:var(--rest-bdr);background:linear-gradient(180deg,var(--rest-bg) 0%,transparent 65%),var(--paper)}
+.plan-card.is-unplanned{border:1px dashed var(--unplan-bdr);background:linear-gradient(180deg,var(--unplan-bg) 0%,transparent 65%),var(--paper)}
+.plan-card.is-incomplete{border-color:var(--rule2)}
+.plan-card.is-unknown{border-color:var(--rule)}
+.pf-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pf-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.pf-date{font:11px var(--mono);color:var(--ink3)}
+.badge.slot{color:var(--rest-ink);border-color:var(--rest-bdr);background:var(--rest-bg)}
+.badge.mode-rest,.badge.mode-rest_am,.badge.mode-rest_pm{color:var(--rest-ink);border-color:var(--rest-bdr);background:var(--rest-bg)}
+.badge.mode-work{color:var(--ink2);border-color:var(--rule2);background:var(--paper2)}
+.pf-pill{display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:2px 8px;border:1px solid var(--rule2);border-radius:6px;font:600 11px/1.2 var(--mono);color:var(--ink2);background:var(--paper2);white-space:nowrap}
+.pf-pill svg{width:13px;height:13px;flex:none;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.pf-pill.st-complete{color:var(--paper);border-color:var(--pine);background:var(--pine)}
+.pf-pill.st-rest{color:var(--rest-ink);border-color:var(--rest-bdr);background:var(--rest-bg)}
+.pf-pill.st-unplanned{color:var(--ink2);border-style:dashed;border-color:var(--unplan-bdr);background:var(--unplan-bg)}
+.pf-pill.st-incomplete{color:var(--ink2);border-color:var(--rule2);background:var(--paper2)}
+.pf-pill.st-unknown{color:var(--ink3);border-color:var(--rule);background:var(--paper)}
+.pf-kicker{margin:12px 0 4px;font:10.5px/1.2 var(--mono);color:var(--ink3);letter-spacing:.06em;text-transform:uppercase}
+.pf-title{margin:4px 0 0;font-size:20px;line-height:1.38;overflow-wrap:anywhere}
+.pf-sub{margin:8px 0 0;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.pf-vol{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 9px;border:1px solid var(--rule);border-radius:7px;background:var(--paper);color:var(--ink2);font-size:12px;cursor:pointer;transition:border-color 150ms var(--ease),color 150ms var(--ease)}
+.pf-vol:hover{border-color:var(--pine);color:var(--ink)}
+.pf-foot{display:flex;justify-content:space-between;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);font:11px var(--mono);color:var(--ink3)}
+.pf-warns{display:flex;gap:6px;flex-wrap:wrap}
+/* matrix plan row & glyphs */
+.pg{width:var(--s,14px);height:var(--s,14px);border-radius:3px;position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;vertical-align:middle}
+.pg-rest{border:1px solid var(--rest-bdr);background:var(--rest-bg)}
+.pg-rest::after{content:"";width:56%;height:1.8px;border-radius:1px;background:var(--rest-ink)}
+.pg-rest-am{box-shadow:inset 0 0 0 1px var(--rest-bdr);background:linear-gradient(180deg,var(--rest-bdr) 50%,transparent 50%)}
+.pg-rest-pm{box-shadow:inset 0 0 0 1px var(--rest-bdr);background:linear-gradient(180deg,transparent 50%,var(--rest-bdr) 50%)}
+.pg-unplanned{border:1.5px dashed var(--unplan-bdr);background:var(--unplan-bg)}
+.pg-complete{background:var(--pine);color:var(--paper)}
+.pg-complete svg{width:76%;height:76%;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.pg-incomplete{border:1px solid var(--rule2);background:var(--paper2)}
+.pg-incomplete::after{content:"";width:46%;height:1.6px;background:var(--ink2)}
+.pg-unknown{box-shadow:inset 0 0 0 1px var(--ink3);opacity:.55}
+.pg.pg-done{box-shadow:inset 0 0 0 1.5px var(--pine)}
+.pg-chk{position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--pine);box-shadow:0 0 0 1.5px var(--paper)}
+.mx-plan-hd{font:10.5px var(--mono);color:var(--ink2);letter-spacing:.04em}
+.mx-p{background:var(--paper);border-bottom:1px solid var(--rule2)!important;cursor:pointer}
+.mx-p .pg,.legend .pg{--s:12px}
+.mx .plan-rest{background:var(--rest-bg)}
+.mx .plan-rest-am,.mx .plan-rest-pm{background:color-mix(in srgb,var(--rest-bg) 55%,transparent)}
+.mx .plan-unplanned{background:var(--unplan-bg)}
+.mx .sel{background:var(--pinet)}
+.detail-plan{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--paper2);font-size:13px}
+.detail-plan.is-complete{border-color:var(--pine);background:var(--pinet)}
+.detail-plan.is-rest{border-color:var(--rest-bdr);background:var(--rest-bg)}
+.detail-plan.is-unplanned{border-style:dashed;border-color:var(--unplan-bdr);background:var(--unplan-bg)}
+.detail-plan-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.detail-plan-t{font-weight:600;color:var(--ink);overflow-wrap:anywhere}
 .advice{padding:20px 22px 18px;border-top:2px solid var(--brass)}
 .adv-h{display:flex;align-items:center;gap:10px;font:11px var(--mono);color:var(--ink3)}
 .badge.tm-today,.badge.tm-upcoming{color:var(--brassInk);border-color:var(--brass);background:var(--brasst)}
@@ -383,7 +437,17 @@ main{margin-left:0;padding:0 14px calc(92px + env(safe-area-inset-bottom))}
 .fd-d{font-size:16px}
 .feed-date .mono{display:inline;margin:0}
 }
-@media (max-width:420px){.mhead .lang-ctl{min-width:30px;padding:0 6px}}
+@media (max-width:420px){
+.mhead .lang-ctl{min-width:30px;padding:0 6px}
+.plan-card{padding:14px 14px 12px}
+.pf-title{font-size:17.5px}
+.advice{padding:16px 14px 14px}
+.adv-t{font-size:18px}
+.hero-main{padding:16px 14px 14px}
+.hero-side{padding:14px 14px 12px;column-gap:10px}
+.mx-name{padding:0 8px;font-size:12px}
+.detail-plan{padding:9px 10px}
+}
 `;
 
 const HEAD = (title, extraHead = "") =>
@@ -427,6 +491,172 @@ function normLang(raw) {
   return "auto";
 }
 
+export const ELASTIC_PLANNING_MARKER = "DAILYTRACK_ELASTIC_PLANNING_V1";
+
+export function createPlanningHelpers() {
+  const MARKER = "DAILYTRACK_ELASTIC_PLANNING_V1";
+  const DAY_MODES = ["work", "rest", "rest_am", "rest_pm"];
+  const FOCUS_STATUSES = ["rest", "unplanned", "unknown", "incomplete", "complete"];
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const ISO_OFFSET_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+
+  function isPlainObject(v) {
+    return v !== null && typeof v === "object" && !Array.isArray(v);
+  }
+
+  function isValidDateStr(s) {
+    if (typeof s !== "string" || !DATE_RE.test(s)) return false;
+    const parts = s.split("-").map(Number);
+    const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    return dt.getUTCFullYear() === parts[0] && dt.getUTCMonth() === parts[1] - 1 && dt.getUTCDate() === parts[2];
+  }
+
+  function localDateInTz(d, tz) {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: tz,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(d);
+    const byType = {};
+    for (let i = 0; i < parts.length; i++) byType[parts[i].type] = parts[i].value;
+    return byType.year + "-" + byType.month + "-" + byType.day;
+  }
+
+  function isValidTimeZone(tz) {
+    if (typeof tz !== "string" || !tz || tz.trim() !== tz) return false;
+    try {
+      new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date(0));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function validatePlanningProjection(proj) {
+    if (!isPlainObject(proj)) return { valid: false, reason: "not_object" };
+    if (!Number.isInteger(proj.schema_version) || proj.schema_version !== 1) {
+      return { valid: false, reason: "unsupported_version" };
+    }
+    if (proj.marker !== MARKER) return { valid: false, reason: "invalid_marker" };
+    if (!isValidTimeZone(proj.timezone)) return { valid: false, reason: "invalid_timezone" };
+    if (!isValidDateStr(proj.date)) return { valid: false, reason: "invalid_date" };
+    if (
+      typeof proj.as_of !== "string" ||
+      !ISO_OFFSET_RE.test(proj.as_of) ||
+      !isValidDateStr(proj.as_of.slice(0, 10)) ||
+      !Number.isFinite(Date.parse(proj.as_of))
+    ) {
+      return { valid: false, reason: "invalid_as_of" };
+    }
+    if (proj.day_mode !== null && DAY_MODES.indexOf(proj.day_mode) < 0) {
+      return { valid: false, reason: "invalid_day_mode" };
+    }
+    if (typeof proj.focus_status !== "string" || FOCUS_STATUSES.indexOf(proj.focus_status) < 0) {
+      return { valid: false, reason: "invalid_focus_status" };
+    }
+    if (proj.plan_revision !== null && (!Number.isInteger(proj.plan_revision) || proj.plan_revision < 1)) {
+      return { valid: false, reason: "invalid_plan_revision" };
+    }
+    if (!Array.isArray(proj.warnings) || proj.warnings.some((w) => typeof w !== "string")) {
+      return { valid: false, reason: "invalid_warnings" };
+    }
+    let focus = null;
+    if (proj.focus !== null) {
+      if (!isPlainObject(proj.focus)) return { valid: false, reason: "invalid_focus" };
+      const did = proj.focus.delivery_id;
+      const lbl = proj.focus.label;
+      const ref = proj.focus.evidence_ref;
+      if (
+        typeof did !== "string" || !did.trim() ||
+        typeof lbl !== "string" || lbl.trim().length < 1 || lbl.trim().length > 60 ||
+        typeof ref !== "string" || !ref.trim()
+      ) {
+        return { valid: false, reason: "invalid_focus_fields" };
+      }
+      focus = { delivery_id: did, label: lbl.trim(), evidence_ref: ref };
+    }
+    if (proj.day_mode === "rest") {
+      if (proj.focus_status !== "rest" || focus !== null || proj.plan_revision !== null) {
+        return { valid: false, reason: "inconsistent_rest" };
+      }
+    } else if (proj.focus_status === "rest") {
+      return { valid: false, reason: "inconsistent_rest" };
+    }
+    if (proj.day_mode === null) {
+      if (focus !== null || proj.focus_status === "complete" || proj.focus_status === "incomplete" || proj.focus_status === "unplanned") {
+        return { valid: false, reason: "inconsistent_null_mode" };
+      }
+    }
+    if ((proj.focus_status === "complete" || proj.focus_status === "incomplete") && focus === null) {
+      return { valid: false, reason: "missing_focus_for_decision" };
+    }
+    if (proj.focus_status === "unplanned" && focus !== null) {
+      return { valid: false, reason: "unexpected_focus_for_unplanned" };
+    }
+    return {
+      valid: true,
+      projection: {
+        schema_version: 1,
+        marker: MARKER,
+        timezone: proj.timezone,
+        as_of: proj.as_of,
+        date: proj.date,
+        day_mode: proj.day_mode,
+        plan_revision: proj.plan_revision,
+        focus,
+        focus_status: proj.focus_status,
+        warnings: proj.warnings.slice(),
+      },
+    };
+  }
+
+  function resolveRenderDate(renderAt) {
+    const dt = renderAt == null ? new Date() : (renderAt instanceof Date ? renderAt : new Date(renderAt));
+    return Number.isNaN(dt.getTime()) ? null : dt;
+  }
+
+  function evaluateTodayPlanning(proj, renderAt) {
+    const check = validatePlanningProjection(proj);
+    if (!check.valid) return { valid: false, useForToday: false, reason: check.reason };
+    const p = check.projection;
+    if (p.day_mode === null) return { valid: true, useForToday: false, reason: "no_day_mode" };
+    const renderDate = resolveRenderDate(renderAt);
+    if (!renderDate) return { valid: true, useForToday: false, reason: "invalid_render_at" };
+    const asOfMs = Date.parse(p.as_of);
+    if (asOfMs > renderDate.getTime()) return { valid: true, useForToday: false, reason: "future_as_of" };
+    const renderLocal = localDateInTz(renderDate, p.timezone);
+    const asOfLocal = localDateInTz(new Date(asOfMs), p.timezone);
+    if (p.date !== renderLocal || asOfLocal !== renderLocal) {
+      const reason = p.date > renderLocal || asOfLocal > renderLocal ? "future" : "stale";
+      return { valid: true, useForToday: false, reason };
+    }
+    return { valid: true, useForToday: true, projection: p };
+  }
+
+  function evaluateDayPlanning(proj, targetDate, renderAt) {
+    const check = validatePlanningProjection(proj);
+    if (!check.valid) return null;
+    const p = check.projection;
+    if (p.day_mode === null || p.date !== targetDate) return null;
+    const renderDate = resolveRenderDate(renderAt);
+    if (!renderDate) return null;
+    const asOfMs = Date.parse(p.as_of);
+    if (asOfMs > renderDate.getTime()) return null;
+    const renderLocal = localDateInTz(renderDate, p.timezone);
+    if (targetDate > renderLocal) return null;
+    return p;
+  }
+
+  return { validatePlanningProjection, evaluateTodayPlanning, evaluateDayPlanning };
+}
+
+export const {
+  validatePlanningProjection,
+  evaluateTodayPlanning,
+  evaluateDayPlanning,
+} = createPlanningHelpers();
+
 export function renderHtml(
   data,
   { lang = "auto", theme = "auto", canLogout = false, analyticsFnSource = "" } = {},
@@ -436,6 +666,7 @@ export function renderHtml(
   const activeTag = LANG_SHORT[htmlLang] || "简";
   const htmlTheme = theme === "dark" || theme === "light" ? theme : "auto";
   const payload = JSON.stringify(data).replace(/</g, "\\u003c");
+  const planningFnSource = createPlanningHelpers.toString().replace(/<\//g, "<\\/");
   const langPicker = `<label class="ctl lang-ctl lang-wrap" title="Language / 语言 / 語言 / 言語"><span data-lang-tag>${activeTag}</span><select class="lang-sel" data-act="lang-select" aria-label="Language">${LANG_OPTS.map(
     ([val, lbl]) => `<option value="${val}"${val === htmlLang ? " selected" : ""}>${lbl}</option>`,
   ).join("")}</select></label>`;
@@ -460,14 +691,15 @@ export function renderHtml(
 const __name = (fn, value) => Object.defineProperty(fn, "name", { value, configurable: true });
 const DATA = JSON.parse(document.getElementById("dt-data").textContent);
 const computeAnalytics = ${analyticsFnSource || "null"};
-(${clientMain.toString()})(DATA, computeAnalytics);
+const planningHelpers = (${planningFnSource})();
+(${clientMain.toString()})(DATA, computeAnalytics, planningHelpers);
 if ("serviceWorker" in navigator) { navigator.serviceWorker.register("/sw.js").catch(function () {}); }
 </script></body></html>`;
 }
 
 /* ------------------------------------------------------------------ */
 /* Client runtime (serialized into the page; must not reference module scope). */
-function clientMain(DATA, computeAnalytics) {
+function clientMain(DATA, computeAnalytics, planningHelpers) {
   "use strict";
   const doc = document;
   const root = doc.documentElement;
@@ -510,6 +742,13 @@ function clientMain(DATA, computeAnalytics) {
       noEntries: "当日无记录", noData: "暂无数据", items: "条", noteOnly: "仅记录", since: "始于",
       composition: "构成", tracked: "追踪", feed: "收件箱", select: "选择日期", avgDone: "日均完成",
       ptUnit: "百分点", paceVs: "百分点 · 近 7 日 vs 30 日", langLabel: "语言",
+      planRow: "日计划", dm_work: "工作日", dm_rest: "全天休息", dm_rest_am: "上午休息", dm_rest_pm: "下午休息",
+      slot_am: "可用时段：上午", slot_pm: "可用时段：下午",
+      fs_rest: "全天休息", fs_unplanned: "未排", fs_unknown: "未知", fs_incomplete: "明确未做",
+      fs_complete: "今日重点已完成", fs_complete_short: "重点完成",
+      planRestTitle: "今日全天休息", planUnplannedTitle: "今日未排核心交付", planFocusLabel: "今日核心交付",
+      planVoluntary: "今日主动记录", viewDayActivity: "查看当日活动",
+      warn_conflicting_evidence: "存在冲突回执", warn_evidence_unavailable: "事实库暂不可用",
     },
     "zh-TW": {
       overview: "總覽", matrix: "矩陣", insights: "洞察", log: "日誌",
@@ -528,6 +767,13 @@ function clientMain(DATA, computeAnalytics) {
       noEntries: "當日無記錄", noData: "尚無資料", items: "筆", noteOnly: "僅記錄", since: "始於",
       composition: "構成", tracked: "追蹤", feed: "收件匣", select: "選擇日期", avgDone: "日均完成",
       ptUnit: "百分點", paceVs: "百分點 · 近 7 日 vs 30 日", langLabel: "語言",
+      planRow: "日計畫", dm_work: "工作日", dm_rest: "全天休息", dm_rest_am: "上午休息", dm_rest_pm: "下午休息",
+      slot_am: "可用時段：上午", slot_pm: "可用時段：下午",
+      fs_rest: "全天休息", fs_unplanned: "未排", fs_unknown: "未知", fs_incomplete: "明確未做",
+      fs_complete: "今日重點已完成", fs_complete_short: "重點完成",
+      planRestTitle: "今日全天休息", planUnplannedTitle: "今日未排核心交付", planFocusLabel: "今日核心交付",
+      planVoluntary: "今日主動記錄", viewDayActivity: "查看當日活動",
+      warn_conflicting_evidence: "存在衝突回執", warn_evidence_unavailable: "事實庫暫不可用",
     },
     en: {
       overview: "Overview", matrix: "Matrix", insights: "Insights", log: "Log",
@@ -546,6 +792,13 @@ function clientMain(DATA, computeAnalytics) {
       noEntries: "No entries this day", noData: "No data yet", items: "items", noteOnly: "Notes only", since: "Since",
       composition: "Mix", tracked: "Tracked", feed: "Inbox", select: "Select day", avgDone: "Avg done",
       ptUnit: "pt", paceVs: "pt · 7d vs 30d", langLabel: "Language",
+      planRow: "Plan", dm_work: "Workday", dm_rest: "Full rest", dm_rest_am: "Morning rest", dm_rest_pm: "Afternoon rest",
+      slot_am: "Available: Morning", slot_pm: "Available: Afternoon",
+      fs_rest: "Rest day", fs_unplanned: "Unplanned", fs_unknown: "Unknown", fs_incomplete: "Not done",
+      fs_complete: "Today's focus complete", fs_complete_short: "Focus done",
+      planRestTitle: "Full rest day", planUnplannedTitle: "No core delivery scheduled", planFocusLabel: "Core delivery",
+      planVoluntary: "Logged today", viewDayActivity: "View day log",
+      warn_conflicting_evidence: "Conflicting evidence", warn_evidence_unavailable: "Evidence unavailable",
     },
     ja: {
       overview: "概要", matrix: "マトリクス", insights: "分析", log: "履歴",
@@ -564,6 +817,13 @@ function clientMain(DATA, computeAnalytics) {
       noEntries: "この日の記録はありません", noData: "データなし", items: "件", noteOnly: "記録のみ", since: "開始",
       composition: "内訳", tracked: "追跡", feed: "受信箱", select: "日付選択", avgDone: "日平均",
       ptUnit: "pt", paceVs: "pt · 7日 vs 30日", langLabel: "言語",
+      planRow: "日計画", dm_work: "稼働日", dm_rest: "終日休息", dm_rest_am: "午前休息", dm_rest_pm: "午後休息",
+      slot_am: "稼働枠：午前", slot_pm: "稼働枠：午後",
+      fs_rest: "終日休息", fs_unplanned: "未設定", fs_unknown: "不明", fs_incomplete: "未実施",
+      fs_complete: "本日の重点完了", fs_complete_short: "重点完了",
+      planRestTitle: "本日は終日休息", planUnplannedTitle: "本日のコア成果物は未設定", planFocusLabel: "本日のコア成果物",
+      planVoluntary: "本日の自主記録", viewDayActivity: "当日の記録を見る",
+      warn_conflicting_evidence: "記録に競合あり", warn_evidence_unavailable: "事実データ未接続",
     },
   };
   const WD = {
@@ -800,10 +1060,47 @@ function clientMain(DATA, computeAnalytics) {
     return h("div", { class: "tally" }, list.map((k) =>
       h("span", { class: "tl" }, [glyph(k), labels ? h("span", { text: t("s_" + k) }) : null, h("b", { text: String((dy && dy[k]) || 0) })])));
   }
-  function legend() {
+  function checkIconSvg() {
+    return s("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", "data-icon": "check" }, [
+      s("path", { d: "M3.2 8.4 6.5 11.7 12.8 4.4" }),
+    ]);
+  }
+  function planGlyph(p) {
+    if (!p) return null;
+    if (p.day_mode === "rest") {
+      return h("span", { class: "pg pg-rest", role: "img", "aria-label": t("dm_rest") });
+    }
+    if (p.day_mode === "rest_am" || p.day_mode === "rest_pm") {
+      const done = p.focus_status === "complete";
+      const cls = "pg " + (p.day_mode === "rest_am" ? "pg-rest-am" : "pg-rest-pm") + (done ? " pg-done" : "");
+      const lbl = t("dm_" + p.day_mode) + " · " + t("fs_" + p.focus_status);
+      return h("span", { class: cls, role: "img", "aria-label": lbl }, done ? [h("span", { class: "pg-chk" })] : null);
+    }
+    if (p.focus_status === "unplanned") {
+      return h("span", { class: "pg pg-unplanned", role: "img", "aria-label": t("fs_unplanned") });
+    }
+    if (p.focus_status === "complete") {
+      return h("span", { class: "pg pg-complete", role: "img", "aria-label": t("fs_complete") }, [checkIconSvg()]);
+    }
+    if (p.focus_status === "incomplete") {
+      return h("span", { class: "pg pg-incomplete", role: "img", "aria-label": t("fs_incomplete") });
+    }
+    return h("span", { class: "pg pg-unknown", role: "img", "aria-label": t("fs_unknown") });
+  }
+  function legend(hasPlans) {
     const list = ["c", "p", "i", "n", "w", "u", "off"];
-    return h("div", { class: "legend" }, list.map((k) => h("span", {}, [glyph(k), h("span", { text: t("s_" + k) })]))
-      .concat([h("span", {}, [h("span", { class: "g g-pend" }, [h("span", { class: "pd" })]), h("span", { text: t("pending") })])]));
+    const items = list.map((k) => h("span", {}, [glyph(k), h("span", { text: t("s_" + k) })]))
+      .concat([h("span", {}, [h("span", { class: "g g-pend" }, [h("span", { class: "pd" })]), h("span", { text: t("pending") })])]);
+    if (hasPlans) {
+      items.push(
+        h("span", {}, [h("span", { class: "pg pg-rest", role: "img", "aria-label": t("dm_rest") }), h("span", { text: t("dm_rest") })]),
+        h("span", {}, [h("span", { class: "pg pg-rest-am", role: "img", "aria-label": t("dm_rest_am") }), h("span", { text: t("dm_rest_am") })]),
+        h("span", {}, [h("span", { class: "pg pg-rest-pm", role: "img", "aria-label": t("dm_rest_pm") }), h("span", { text: t("dm_rest_pm") })]),
+        h("span", {}, [h("span", { class: "pg pg-unplanned", role: "img", "aria-label": t("fs_unplanned") }), h("span", { text: t("fs_unplanned") })]),
+        h("span", {}, [h("span", { class: "pg pg-complete", role: "img", "aria-label": t("fs_complete_short") }, [checkIconSvg()]), h("span", { text: t("fs_complete_short") })]),
+      );
+    }
+    return h("div", { class: "legend" }, items);
   }
   function readoutItems(d, metric) {
     const out = [h("b", { text: fmtDay(d.date) })];
@@ -1042,6 +1339,108 @@ function clientMain(DATA, computeAnalytics) {
     return { row(r) { cells.forEach((c) => c.g.classList.toggle("dim", r != null && c.row !== r)); } };
   }
 
+  /* ---------- elastic planning ---------- */
+  const renderAt = DATA.render_at || null;
+  const evalTodayPlan = planningHelpers && typeof planningHelpers.evaluateTodayPlanning === "function"
+    ? planningHelpers.evaluateTodayPlanning
+    : () => ({ valid: false, useForToday: false, reason: "unavailable" });
+  const evalDayPlan = planningHelpers && typeof planningHelpers.evaluateDayPlanning === "function"
+    ? planningHelpers.evaluateDayPlanning
+    : () => null;
+  function planForDate(d) {
+    const map = DATA.planning_days && typeof DATA.planning_days === "object" ? DATA.planning_days : null;
+    if (map && map[d]) {
+      const p = evalDayPlan(map[d], d, renderAt);
+      if (p) return p;
+    }
+    if (DATA.planning) return evalDayPlan(DATA.planning, d, renderAt);
+    return null;
+  }
+  function slotLabel(dayMode) {
+    if (dayMode === "rest_am") return t("slot_pm");
+    if (dayMode === "rest_pm") return t("slot_am");
+    return null;
+  }
+  function statusPill(plan) {
+    const st = plan.focus_status;
+    const isComplete = st === "complete";
+    return h("span", {
+      class: "pf-pill st-" + st,
+      "data-focus-status": st,
+      "aria-label": isComplete ? "✓ " + t("fs_complete") : t("fs_" + st),
+    }, [
+      isComplete ? checkIconSvg() : null,
+      h("span", { text: t("fs_" + st) }),
+    ]);
+  }
+  function planCard(plan, todayActCount) {
+    const slot = slotLabel(plan.day_mode);
+    const hasFocus = !!(plan.focus && plan.focus.label);
+    const cardState = plan.focus_status === "complete" ? "is-complete"
+      : plan.day_mode === "rest" ? "is-rest"
+      : plan.focus_status === "unplanned" ? "is-unplanned"
+      : plan.focus_status === "incomplete" ? "is-incomplete"
+      : "is-unknown";
+    const headline = hasFocus
+      ? plan.focus.label
+      : (plan.day_mode === "rest" ? t("planRestTitle") : t("planUnplannedTitle"));
+    const warns = Array.isArray(plan.warnings) ? plan.warnings : [];
+    const volBtn = plan.day_mode === "rest" && todayActCount > 0
+      ? h("button", {
+          type: "button",
+          class: "pf-vol",
+          onclick: () => { state.sel = plan.date; state.mxFocus = null; setView("matrix"); },
+        }, [
+          h("span", { text: t("planVoluntary") + " " + todayActCount + " " + t("items") + " · " + t("viewDayActivity") }),
+        ])
+      : null;
+    return h("article", {
+      class: "plan-card surface " + cardState,
+      "data-day-mode": plan.day_mode,
+      "data-focus-status": plan.focus_status,
+      "aria-label": t("planRow") + " " + plan.date,
+    }, [
+      h("div", { class: "pf-meta" }, [
+        h("div", { class: "pf-badges" }, [
+          h("span", { class: "badge mode-" + plan.day_mode, text: t("dm_" + plan.day_mode) }),
+          slot ? h("span", { class: "badge slot", text: slot }) : null,
+          h("span", { class: "pf-date", text: plan.date }),
+        ]),
+        statusPill(plan),
+      ]),
+      hasFocus ? h("div", { class: "pf-kicker", text: t("planFocusLabel") }) : null,
+      h("h3", { class: "pf-title disp", text: headline }),
+      volBtn,
+      h("div", { class: "pf-foot" }, [
+        h("span", {
+          text: (plan.plan_revision != null ? "r" + plan.plan_revision + " · " : "") + t("asOf") + " " + fmtTime(plan.as_of),
+        }),
+        warns.length ? h("span", { class: "pf-warns" }, warns.map((w) =>
+          h("span", { class: "badge", text: I18N[lang] && I18N[lang]["warn_" + w] ? t("warn_" + w) : w }))) : null,
+      ]),
+    ]);
+  }
+  function planDetailStrip(plan) {
+    if (!plan) return null;
+    const slot = slotLabel(plan.day_mode);
+    const hasFocus = !!(plan.focus && plan.focus.label);
+    const headline = hasFocus
+      ? plan.focus.label
+      : (plan.day_mode === "rest" ? t("planRestTitle") : t("planUnplannedTitle"));
+    const cls = "detail-plan" + (plan.focus_status === "complete" ? " is-complete"
+      : plan.day_mode === "rest" ? " is-rest"
+      : plan.focus_status === "unplanned" ? " is-unplanned" : "");
+    return h("div", { class: cls, "data-day-mode": plan.day_mode, "data-focus-status": plan.focus_status }, [
+      h("div", { class: "detail-plan-l" }, [
+        h("span", { class: "badge mode-" + plan.day_mode, text: t("dm_" + plan.day_mode) }),
+        slot ? h("span", { class: "badge slot", text: slot }) : null,
+        h("span", { class: "detail-plan-t", text: headline }),
+        plan.plan_revision != null ? h("span", { class: "mono", style: "font-size:11px;color:var(--ink3)", text: "r" + plan.plan_revision }) : null,
+      ]),
+      statusPill(plan),
+    ]);
+  }
+
   /* ---------- views ---------- */
   let mounts = [];
 
@@ -1115,7 +1514,18 @@ function clientMain(DATA, computeAnalytics) {
       [trendRead, trendBox]);
 
     const ad = DATA.advice;
-    const split = h("div", { class: "split" + (ad ? "" : " solo") }, [trend, ad ? sec("03", t("advice"), null, adviceBlock(ad)) : null]);
+    const todayPlan = evalTodayPlan(DATA.planning, renderAt);
+    const todayEntries = Array.isArray(entriesBy[today]) ? entriesBy[today].length : 0;
+    const todayRecCount = todayEntries || ((dy.c || 0) + (dy.p || 0) + (dy.i || 0) + (dy.n || 0));
+    let adviceSection = null;
+    if (todayPlan.useForToday && ad) {
+      adviceSection = sec("03", t("advice"), null, h("div", { class: "adv-stack" }, [planCard(todayPlan.projection, todayRecCount), adviceBlock(ad)]));
+    } else if (todayPlan.useForToday) {
+      adviceSection = sec("03", t("advice"), null, planCard(todayPlan.projection, todayRecCount));
+    } else if (ad) {
+      adviceSection = sec("03", t("advice"), null, adviceBlock(ad));
+    }
+    const split = h("div", { class: "split" + (adviceSection ? "" : " solo") }, [trend, adviceSection]);
 
     const last14 = dates.slice(-14);
     const roster = h("div", { class: "roster" }, [
@@ -1141,12 +1551,36 @@ function clientMain(DATA, computeAnalytics) {
     if (ds.indexOf(state.sel) < 0) state.sel = ds.indexOf(today) >= 0 ? today : ds[ds.length - 1];
     const rows = focus ? (subtreeOf[focus] || [modById[focus]]) : rootModules;
     const baseDepth = focus ? (Number(modById[focus].depth) || 0) : 0;
-    const cw = N === 7 ? 46 : N === 14 ? 32 : 22, nameW = 150;
+    const cw = N === 7 ? 46 : N === 14 ? 32 : 22;
+    const nameW = (window.innerWidth || 1280) <= 420 ? 124 : 150;
+    const planMap = {};
+    let hasPlans = false;
+    ds.forEach((d) => {
+      const p = planForDate(d);
+      if (p) { planMap[d] = p; hasPlans = true; }
+    });
+    const planColCls = (d) => {
+      const p = planMap[d];
+      if (!p) return "";
+      if (p.day_mode === "rest") return " plan-rest";
+      if (p.day_mode === "rest_am") return " plan-rest-am";
+      if (p.day_mode === "rest_pm") return " plan-rest-pm";
+      if (p.focus_status === "unplanned") return " plan-unplanned";
+      return "";
+    };
     const colCls = (d) => (d === today ? " today" : "") + (d === state.sel ? " sel" : "");
     const grid = h("div", { class: "mx" + (N === 30 ? " r30" : ""), role: "grid", style: "grid-template-columns:minmax(" + nameW + "px,240px) repeat(" + N + ",minmax(" + cw + "px,1fr));min-width:" + (nameW + N * cw) + "px" });
     grid.appendChild(h("div", { class: "mx-name mx-hd", text: t("modules") }));
-    ds.forEach((d) => grid.appendChild(h("button", { type: "button", class: "mx-h" + colCls(d), "data-date": d, "aria-pressed": String(d === state.sel), "aria-label": fmtDay(d) },
-      [h("span", { class: "w", text: wdShort(dowOf(d)) }), h("span", { class: "d", text: String(parts(d).d) }), d === today ? h("span", { class: "tdot" }) : null])));
+    ds.forEach((d) => {
+      const p = planMap[d];
+      const lbl = fmtDay(d) + (p ? " · " + t("dm_" + p.day_mode) + " · " + t("fs_" + p.focus_status) : "");
+      grid.appendChild(h("button", { type: "button", class: "mx-h" + colCls(d), "data-date": d, "aria-pressed": String(d === state.sel), "aria-label": lbl },
+        [h("span", { class: "w", text: wdShort(dowOf(d)) }), h("span", { class: "d", text: String(parts(d).d) }), d === today ? h("span", { class: "tdot" }) : null]));
+    });
+    if (hasPlans) {
+      grid.appendChild(h("div", { class: "mx-name mx-plan-hd", text: t("planRow") }));
+      ds.forEach((d) => grid.appendChild(h("div", { class: "mx-p" + planColCls(d) + colCls(d), "data-date": d }, [planMap[d] ? planGlyph(planMap[d]) : null])));
+    }
     rows.forEach((m) => {
       const relDepth = focus ? Math.max(0, (Number(m.depth) || 0) - baseDepth) : 0;
       const canDrill = !focus || m.source_id !== focus;
@@ -1157,7 +1591,7 @@ function clientMain(DATA, computeAnalytics) {
           [relDepth ? h("span", { class: "tree" }) : null, h("span", { class: "t", text: m.title })]));
       ds.forEach((d) => {
         const c = codeFor(m, d);
-        grid.appendChild(h("div", { class: "mx-c" + colCls(d), "data-date": d, "data-status": c }, [glyph(c, { pending: pendFor(m, d) })]));
+        grid.appendChild(h("div", { class: "mx-c" + planColCls(d) + colCls(d), "data-date": d, "data-status": c }, [glyph(c, { pending: pendFor(m, d) })]));
       });
     });
     grid.appendChild(h("div", { class: "mx-name mx-ft", text: t("s_c") }));
@@ -1175,6 +1609,24 @@ function clientMain(DATA, computeAnalytics) {
       detail.replaceChildren(dayDetail(d, focus));
     }
     grid.addEventListener("click", (e) => { const c = e.target.closest("[data-date]"); if (c) select(c.getAttribute("data-date")); });
+    grid.addEventListener("keydown", (e) => {
+      const btn = e.target.closest(".mx-h[data-date]");
+      if (!btn) return;
+      const curIdx = ds.indexOf(btn.getAttribute("data-date"));
+      if (curIdx < 0) return;
+      let nextIdx = -1;
+      if (e.key === "ArrowLeft") nextIdx = Math.max(0, curIdx - 1);
+      else if (e.key === "ArrowRight") nextIdx = Math.min(ds.length - 1, curIdx + 1);
+      else if (e.key === "Home") nextIdx = 0;
+      else if (e.key === "End") nextIdx = ds.length - 1;
+      if (nextIdx >= 0 && nextIdx !== curIdx) {
+        e.preventDefault();
+        const nextDate = ds[nextIdx];
+        select(nextDate);
+        const nextBtn = grid.querySelector('.mx-h[data-date="' + nextDate + '"]');
+        if (nextBtn) nextBtn.focus();
+      }
+    });
     detail.appendChild(dayDetail(state.sel, focus));
     mounts.push(() => { wrap.scrollLeft = wrap.scrollWidth; });
 
@@ -1194,7 +1646,7 @@ function clientMain(DATA, computeAnalytics) {
       ph(t("matrix"), ds.length ? ds[0] + " — " + ds[ds.length - 1] : ""),
       chips(focus, (v) => { state.mxFocus = v; render(); }),
       fstats,
-      h("div", { class: "mx-bar" }, [legend(), seg([7, 14, 30].map((v) => ({ v, label: v + "d" })), N, (v) => { state.range = v; render(); })]),
+      h("div", { class: "mx-bar" }, [legend(hasPlans), seg([7, 14, 30].map((v) => ({ v, label: v + "d" })), N, (v) => { state.range = v; render(); })]),
       wrap,
       detail,
     ];
@@ -1220,8 +1672,10 @@ function clientMain(DATA, computeAnalytics) {
     if (focus) ents = ents.filter((e) => entryMatches(e, focus));
     const baseDepth = focus && modById[focus] ? (Number(modById[focus].depth) || 0) : 0;
     const mods = (focus ? (subtreeOf[focus] || [modById[focus]]) : rootModules).filter((m) => m && codeFor(m, d) !== "pre");
+    const dayPlan = planForDate(d);
     return h("section", { class: "detail surface", "aria-live": "polite" }, [
       h("div", { class: "detail-h" }, [h("h3", { class: "disp", text: fmtDay(d) }), h("span", { class: "mono", style: "font-size:11px;color:var(--ink3)", text: d }), tally(focus ? null : daily[d], false)]),
+      planDetailStrip(dayPlan),
       h("div", { class: "detail-b" }, [
         h("ul", { class: "ds-list" }, mods.map((m) => {
           const c = codeFor(m, d);

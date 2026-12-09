@@ -12,7 +12,10 @@
  */
 
 import { ICON_PNG_BASE64 } from "./icon.js";
-import { renderGateHtml as defaultRenderGateHtml, renderHtml as defaultRenderUiHtml } from "./ui.js";
+import {
+  evaluateDayPlanning, evaluateTodayPlanning, renderGateHtml as defaultRenderGateHtml,
+  renderHtml as defaultRenderUiHtml, validatePlanningProjection,
+} from "./ui.js";
 
 export const NOTION_API_VERSION = "2026-03-11";
 export const SNAPSHOT_MARKER = "DAILYTRACK_WIDGET_SNAPSHOT_V1";
@@ -334,6 +337,37 @@ export function resolveCellCode(mod, isoDate, today = null) {
   return isoDate === today ? "b" : "u";
 }
 
+function readPlanning(fragment, timeZone) {
+  const checked = validatePlanningProjection(fragment);
+  if (!checked.valid) return null;
+  const p = checked.projection;
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  const allowedWarnings = ["conflicting_schedule", "conflicting_evidence", "evidence_unavailable"];
+  if (p.timezone !== timeZone || !p.warnings.every((warning) => allowedWarnings.includes(warning)) ||
+      (p.warnings.length > 0 && p.focus_status !== "unknown")) return null;
+  if (p.focus && (!Number.isSafeInteger(p.plan_revision) || !uuid.test(p.focus.delivery_id) ||
+      /[\u0000-\u001f\u007f]/.test(p.focus.label) ||
+      p.focus.evidence_ref !== `dailytrack:focus:v1:${p.date}:${p.plan_revision}:${p.focus.delivery_id}`)) return null;
+  return p;
+}
+
+function planningForWidget(snapshot, timeZone, today, dates, now) {
+  const result = {};
+  const current = readPlanning(snapshot?.planning, timeZone);
+  if (current && evaluateTodayPlanning(current, now).useForToday) result.planning = current;
+  const history = {};
+  for (const day of dates) {
+    if (day === today) {
+      if (result.planning) history[day] = result.planning;
+      continue;
+    }
+    const p = readPlanning(snapshot?.planning_days?.[day], timeZone);
+    if (p && day <= localDateKey(p.as_of, timeZone) && evaluateDayPlanning(p, day, now)) history[day] = p;
+  }
+  if (Object.keys(history).length) result.planning_days = history;
+  return result;
+}
+
 export function mergeLiveData(snapshot, inboxItems, routeMap, now = new Date(), adviceItems = []) {
   const timeZone = snapshot?.timezone || "Asia/Shanghai";
   const dates = recentDates(timeZone, 30, now);
@@ -463,8 +497,13 @@ export function mergeLiveData(snapshot, inboxItems, routeMap, now = new Date(), 
   const base7 = snapshot?.summary_7d || { activity: 0, c: 0, p: 0, i: 0, u: 0, n: 0, min: null };
   const asOfDate = localDateKey(snapshot?.as_of, timeZone);
   const stale = Boolean(asOfDate && asOfDate < today);
+  const planningFields = planningForWidget(snapshot, timeZone, today, dates, now);
+  const plan = planningFields.planning;
+  const visibleAdvice = plan && Array.isArray(adviceItems) ? adviceItems.filter((item) => item.target_date !== today ||
+    (plan.day_mode !== "rest" && (!plan.focus || item.title === plan.focus.label))) : adviceItems;
 
   return {
+    ...planningFields,
     timezone: timeZone,
     today,
     as_of: snapshot?.as_of || null,
@@ -491,7 +530,7 @@ export function mergeLiveData(snapshot, inboxItems, routeMap, now = new Date(), 
     },
     daily: dailyTotals,
     entries: entriesByDay,
-    advice: selectBestAdvice(adviceItems, today),
+    advice: selectBestAdvice(visibleAdvice, today),
     modules,
   };
 }

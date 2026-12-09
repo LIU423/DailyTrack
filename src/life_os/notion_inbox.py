@@ -9,12 +9,13 @@ from datetime import datetime, time
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from . import domain, notion_api as api, service, storage
+from . import domain, notion_api as api, planning, service, storage
 from .contracts import ContractError, parse
 from .projection import (Config, DirectoryEntry, InboxRoute, TIME, UUID4_PATTERN, minutes,
                          nonblank_alias, sensitive_modules, timestamp)
 
 SOURCE_ID = re.compile(f"inbox:{UUID4_PATTERN}")
+FOCUS_REF = re.compile(rf"dailytrack:focus:v1:[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}}:[1-9][0-9]{{0,15}}:{UUID4_PATTERN}")
 ROUTE_KEY = re.compile(r"[a-z][a-z0-9_-]{0,47}")
 INSTANT = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
                      r"(?:\.[0-9]{1,3})?(?:Z|[+-][0-9]{2}:?[0-9]{2})")
@@ -57,6 +58,8 @@ def sort_key(item):
 
 def decode(properties):
     row = {key: read_value(properties, key) for key in PROPERTIES}
+    row["focus_ref"] = (api.value_of(properties, "focus_ref", api.FOCUS_PROPERTIES["focus_ref"])
+                        if "focus_ref" in properties else None)
     title = row["title"]
     if (type(row["schema_version"]) is not int or row["schema_version"] != 1
             or not row["source_id"] or not SOURCE_ID.fullmatch(row["source_id"])
@@ -68,6 +71,8 @@ def decode(properties):
         raise ValueError
     nonblank_alias(title)
     if row["command_type"] == api.PROMOTE_COMMAND:
+        if row["focus_ref"] is not None:
+            raise ValueError
         return decode_promotion(row, properties)
     for key in ("command_type", "occurrence_basis", "completion_status", "evidence_status"):
         if key == "completion_status" and row[key] is None:
@@ -82,6 +87,10 @@ def decode(properties):
         if not INSTANT.fullmatch(occurred):
             raise ValueError
         TIME.validate_python(occurred, strict=True)
+    if row["focus_ref"] is not None and (
+        not FOCUS_REF.fullmatch(row["focus_ref"]) or occurred is None or row["confirmed_at"] is None
+    ):
+        raise ValueError
     return row
 
 
@@ -120,7 +129,8 @@ def command_for(row, route):
         source_ref += ":date_convention"
     confirmation = None
     if row["confirmed_at"] is not None:
-        confirmation = {"actor": route.confirmer_alias, "confirmed_at": row["confirmed_at"], "reference": source_id}
+        confirmation = {"actor": route.confirmer_alias, "confirmed_at": row["confirmed_at"],
+                        "reference": row.get("focus_ref") or source_id}
     return parse(json.dumps({
         "schema_version": 1, "command_type": "activity.record", "command_id": source_id.removeprefix("inbox:"),
         "issued_at": row["issued_at"], "provenance": {**INBOX_PROVENANCE, "source_ref": source_ref},
@@ -152,12 +162,12 @@ def admit(conn, command, route, scope, *, replay):
             raise ContractError("LOCAL_REJECTED", "Pinned definition does not accept the Inbox activity") from None
 
 
-def preview(path, command, route, scope):
+def preview(path, command, guard):
     with closing(storage.connect(path, readonly=True)) as conn:
         conn.execute("BEGIN")
         storage.check_version(conn)
         receipt = service.replay_receipt(conn, command)
-        admit(conn, command, route, scope, replay=receipt is not None)
+        guard(conn, replay=receipt is not None)
         return receipt
 
 
@@ -266,12 +276,13 @@ def apply_promotion(conn, row, command, targets, event_type_id):
 
 
 class Importer:
-    def __init__(self, path, scope, approval=None, client=None, *, dry_run, config_saver=None):
+    def __init__(self, path, scope, approval=None, client=None, *, dry_run, config_saver=None, load_plan=None):
         self.path = path
         if isinstance(scope, Config) and client is None:
             client = approval
         self.config = scope if isinstance(scope, Config) else Config(scope=scope, inbox=approval)
         self.config_saver = config_saver
+        self.load_plan = load_plan
         self.client = client
         self.dry_run = dry_run
         self.destination = self.approval.data_source_id
@@ -411,12 +422,16 @@ class Importer:
             command = command_for(row, route)
         except INVALID_PROPERTY:
             return self.mark(page_id, source_id, error="invalid_row")
-        if self.dry_run:
-            receipt = preview(self.path, command, route, self.scope)
-        else:
-            def guard(conn, *, replay):
-                admit(conn, command, route, self.scope, replay=replay)
 
+        def guard(conn, *, replay):
+            admit(conn, command, route, self.scope, replay=replay)
+            if not replay and row["focus_ref"] is not None:
+                manifest = self.load_plan() if self.load_plan else None
+                planning.validate_inbox_link(manifest, row["focus_ref"], row["occurred_at"], row["confirmed_at"])
+
+        if self.dry_run:
+            receipt = preview(self.path, command, guard)
+        else:
             receipt = service.submit(self.path, command, admit=guard)
         if receipt is None:
             return {"page_id": page_id, "source_id": source_id, "status": "would_import"}

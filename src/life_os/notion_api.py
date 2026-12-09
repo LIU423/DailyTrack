@@ -14,6 +14,7 @@ from .projection import COMPLETION_FIELDS, EVIDENCE_FIELDS, MODULES, ROW_TYPES, 
 API_VERSION = "2026-03-11"
 INBOX = "Inbox"
 PROMOTE_COMMAND = "module.promote"
+FOCUS_PROPERTIES = {"focus_ref": "rich_text"}
 PROMOTE_PROPERTIES = {"parent_route_key": "rich_text", "migrate_source_ids": "rich_text"}
 STAGED, IMPORTED, REVIEW = "待入库", "已入库", "需核对"
 INBOX_ERRORS = {"invalid_row", "route_unavailable", "duplicate_source_id", "conflict", "local_rejected"}
@@ -212,7 +213,7 @@ def validate_schema(client, table, data_source_id, *, auto_promote=False):
         raise NotionError("NOTION_SCHEMA", f"Incompatible Notion schema for {table}") from None
 
 
-def upgrade_inbox_schema(client, data_source_id):
+def upgrade_inbox_schema(client, data_source_id, *, planning=False):
     schema = client.schema(data_source_id)
     try:
         if schema["object"] != "data_source" or str(UUID(schema["id"])) != data_source_id:
@@ -228,7 +229,7 @@ def upgrade_inbox_schema(client, data_source_id):
         updates = {}
         if PROMOTE_COMMAND not in names:
             updates["command_type"] = {"select": {"options": [*options, {"name": PROMOTE_COMMAND}]}}
-        for key, kind in PROMOTE_PROPERTIES.items():
+        for key, kind in {**PROMOTE_PROPERTIES, **(FOCUS_PROPERTIES if planning else {})}.items():
             if key not in properties:
                 updates[key] = {kind: {}}
             elif properties[key]["type"] != kind:
@@ -238,6 +239,8 @@ def upgrade_inbox_schema(client, data_source_id):
     if updates:
         client.update_data_source(data_source_id, updates)
     validate_schema(client, INBOX, data_source_id, auto_promote=True)
+    if planning and client.schema(data_source_id)["properties"].get("focus_ref", {}).get("type") != "rich_text":
+        raise NotionError("NOTION_SCHEMA", "Could not verify Inbox focus_ref")
 
 
 def validate_page(client, page_id):
@@ -250,13 +253,14 @@ def validate_page(client, page_id):
         raise NotionError("NOTION_SCHEMA", "Incompatible Notion dashboard page") from None
 
 
-def list_blocks(client, block_id):
+def list_blocks(client, block_id, *, details=False):
     cursor, seen, block_ids = None, set(), set()
     while True:
         try:
             response = client.block_children(block_id, cursor=cursor)
             rows, more = response["results"], response["has_more"]
-            if not isinstance(rows, list) or type(more) is not bool:
+            if (not isinstance(rows, list) or type(more) is not bool
+                    or response.get("request_status", {}).get("type") == "incomplete"):
                 raise ValueError
             for block in rows:
                 bid = str(UUID(block["id"]))
@@ -265,7 +269,7 @@ def list_blocks(client, block_id):
                     raise ValueError
                 block_ids.add(bid)
                 if not (block.get("in_trash") or block.get("archived")):
-                    yield bid, btype
+                    yield block if details else (bid, btype)
             if not more:
                 if response.get("next_cursor") is not None:
                     raise ValueError

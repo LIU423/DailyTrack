@@ -196,6 +196,7 @@ class Config(StrictModel):
     destination: Destination | None = None
     inbox: InboxApproval | None = None
     workflow: WorkflowSettings = Field(default_factory=WorkflowSettings)
+    planning_manifest: str | None = Field(default=None, min_length=1)
 
     @model_validator(mode="after")
     def separate_inbox(self):

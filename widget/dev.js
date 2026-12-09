@@ -10,7 +10,8 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { handleRequest } from "./core.js";
+import { computeAnalytics, handleRequest } from "./core.js";
+import { buildM12SyntheticPayload, loadM12Cases } from "./m12_fixture.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(__dirname, "public");
@@ -70,6 +71,38 @@ const server = http.createServer(async (req, res) => {
     const reqUrl = new URL(req.url || "/", `http://127.0.0.1:${port}`);
     if ((req.method === "GET" || req.method === "HEAD") && reqUrl.pathname.startsWith("/fonts/")) {
       serveStaticFont(reqUrl.pathname, req.method, res);
+      return;
+    }
+    const m12Arg = process.argv.find((a) => a.startsWith("--m12="));
+    const m12Case = reqUrl.searchParams.get("m12") || (m12Arg ? m12Arg.slice(6) : null);
+    if (demo && m12Case) {
+      if (m12Case === "list") {
+        const list = loadM12Cases().map((c) => ({ case: c.case, use_for_today: c.use_for_today }));
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify(list));
+        return;
+      }
+      const data = buildM12SyntheticPayload(m12Case);
+      const secHeaders = {
+        "Cache-Control": "private, no-store, max-age=0",
+        "X-Robots-Tag": "noindex, nofollow",
+        "Referrer-Policy": "no-referrer",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'",
+      };
+      if (reqUrl.searchParams.get("format") === "json") {
+        res.writeHead(200, { ...secHeaders, "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify(data));
+        return;
+      }
+      const uiMod = await loadLatestUi();
+      const html = uiMod.renderHtml(data, {
+        lang: reqUrl.searchParams.get("lang") || "auto",
+        theme: reqUrl.searchParams.get("theme") || "auto",
+        canLogout: false,
+        analyticsFnSource: computeAnalytics.toString().replace(/<\//g, "<\\/"),
+      });
+      res.writeHead(200, { ...secHeaders, "Content-Type": "text/html; charset=utf-8" });
+      res.end(html);
       return;
     }
     const url = reqUrl.toString();
