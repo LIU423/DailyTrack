@@ -14,6 +14,8 @@ node widget/dev.js --demo
 
 打开 [本地看板](http://127.0.0.1:8787/)。演示只用合成数据，不需要 Notion、账号或令牌，也不会连接你的个人数据库。
 
+打开[当日重点已完成](http://127.0.0.1:8787/?m12=revised_focus_complete)或[全天休息](http://127.0.0.1:8787/?m12=range_rest_hides_prior_plan)的合成示例，切换「概览」和「矩阵」查看当天安排与活动回执。全天休息时仍能查看主动记录。
+
 ## 开始记录
 
 你可以只用本地版本。下面两种安装方式任选其一。
@@ -45,6 +47,10 @@ python -m life_os setup --notion
 ```
 
 向导需要你已经建好并授权 Inbox、Modules 和 Daily Summary。它生成本地配置和提示模板，但不建 Notion 数据源、不索取令牌，也不开启同步或注册提醒。接下来按 [Notion 配置步骤](docs/NOTION_SETUP.md)做预演；如果要开手机 PWA，另见[部署说明](widget/README.md)。
+
+## 做日计划
+
+弹性计划是可选功能。用 v1 清单设置休息和当天重点，在本机运行 `life-os planning preview` 核对。重点完成需要与当前修订匹配的已确认回执。要将计划同步到可选的 Notion 看板，按[弹性计划契约](docs/ELASTIC_PLANNING_CONTRACT.md)配置清单与目的地。
 
 ## 数据放在哪
 

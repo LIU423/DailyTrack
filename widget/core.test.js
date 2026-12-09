@@ -620,3 +620,51 @@ test("matrix schedule distinguishes unscheduled, awaiting feedback, historical u
   assert.ok(scriptMatch);
   assert.doesNotThrow(() => new Function(scriptMatch[1]));
 });
+
+test("live M12 fields preserve legacy stats and fail closed on untrusted projection data", () => {
+  const ref = "dailytrack:focus:v1:2026-12-09:2:00000000-0000-4000-8000-000000000004";
+  const now = new Date("2026-12-09T09:00:30.000Z");
+  const day = "2026-12-09";
+  const history = "2026-12-08";
+  const plan = {
+    schema_version: 1, marker: "DAILYTRACK_ELASTIC_PLANNING_V1", date: day, timezone: "Asia/Shanghai",
+    as_of: "2026-12-09T09:00:20.000Z", day_mode: "rest_pm", plan_revision: 2,
+    focus: { delivery_id: ref.split(":").at(-1), label: "Approved title", evidence_ref: ref },
+    focus_status: "complete", warnings: [],
+  };
+  const base = { timezone: plan.timezone, as_of: "2026-12-09T09:00:00.000Z",
+    daily: { [history]: { c: 1 } }, summary_30d: { activity: 1, c: 1 } };
+  const past = { ...plan, date: history, day_mode: "rest", focus_status: "rest", focus: null, plan_revision: null };
+  const advice = [{ title: plan.focus.label, target_date: day, bullets: ["Approved action"] }];
+  const legacy = mergeLiveData(base, [], {}, now, advice);
+  const data = mergeLiveData({ ...base, planning: { ...plan, secret: "not for export",
+    focus: { ...plan.focus, extra: "not for export" } }, planning_days: { [history]: past },
+    render_at: "untrusted" }, [], {}, now, advice);
+  assert.deepEqual(data.planning, plan);
+  assert.deepEqual(data.planning_days, { [history]: past, [day]: plan });
+  assert.equal(data.render_at, undefined);
+  assert.equal(data.advice.title, plan.focus.label);
+  assert.equal(mergeLiveData({ ...base, planning: plan }, [], {}, now, null).advice, null);
+  for (const key of ["summary_30d", "summary_7d", "daily", "modules", "entries"]) {
+    assert.deepEqual(data[key], legacy[key]);
+  }
+  for (const invalid of [
+    { ...plan, as_of: "2026-12-08T09:00:20.000Z" },
+    { ...plan, as_of: "2026-12-09T09:00:40.000Z" },
+    { ...plan, schema_version: 99 }, { ...plan, warnings: undefined },
+    { ...plan, warnings: ["private text"] },
+    { ...plan, focus: { ...plan.focus, evidence_ref: "private notes" } },
+  ]) {
+    const result = mergeLiveData({ ...base, planning: invalid, planning_days: { [day]: invalid } }, [], {}, now, advice);
+    assert.equal(result.planning, undefined);
+    assert.equal(result.planning_days, undefined);
+    assert.deepEqual(result.advice, legacy.advice);
+    assert.deepEqual(result.daily, legacy.daily);
+  }
+  const staleAdvice = [{ ...advice[0], title: "Previous focus" }];
+  assert.equal(mergeLiveData({ ...base, planning: plan }, [], {}, now, staleAdvice).advice, null);
+  const rest = { ...past, date: day };
+  const restWidget = mergeLiveData({ ...base, planning: rest }, [], {}, now, advice);
+  assert.equal(restWidget.planning.focus_status, "rest");
+  assert.equal(restWidget.advice, null);
+});

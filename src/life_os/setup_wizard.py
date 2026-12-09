@@ -64,9 +64,10 @@ def run(args, default_db):
     db = root / "life-os.sqlite3"
     config_path = root / "notion.local.json"
     prompts = root / "prompts"
+    starter_templates = ("project", "morning", "evening", "friday")
     is_new = not db.exists()
     if args.notion:
-        for artifact in (config_path, *(prompts / f"{name}.md" for name in notion_dashboard.WORKFLOW_TEMPLATES)):
+        for artifact in (config_path, *(prompts / f"{name}.md" for name in starter_templates)):
             if artifact.exists():
                 raise ContractError("CONFLICT", "Setup will not replace existing Notion config or prompts")
         ids = {}
@@ -114,7 +115,7 @@ def run(args, default_db):
             }},
         })
         texts = {key: notion_dashboard.build_prompt(db, config, template=key)["prompt"]
-                 for key in notion_dashboard.WORKFLOW_TEMPLATES}
+                 for key in starter_templates}
         prompts.mkdir(exist_ok=True)
         with config_path.open("x", encoding="utf-8") as config_file:
             config_file.write(config.model_dump_json(indent=2) + "\n")

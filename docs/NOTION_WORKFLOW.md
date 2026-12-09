@@ -69,3 +69,16 @@ python -m life_os notion prompt --config '<本机配置文件>' --template frida
 | 同批提升及迁移 | 模块与迁移各有确认。只建时字段为空。活动严格晚于提升，逐行验收。 |
 
 仍需客户端验收新版表单真实提交后的 Inbox＋Advice、有效今日卡被晨卡采用、定时触发权限、Android 原地表单和文字回退，以及已部署看板读取实际数据源的行为。合成测试覆盖本地渲染和选择逻辑。
+
+## M12-C 弹性计划与重点回执模板
+
+使用隔离测试配置生成 `planning` 模板。配置与出站白名单见 [弹性计划契约](ELASTIC_PLANNING_CONTRACT.md#m12-c-本机写入与同步)。
+
+```powershell
+python -m life_os notion prompt --config '<测试配置文件>' --template planning
+python -m life_os notion prompt --config '<测试配置文件>' --template planning --enable-writes --output '<已有目录>/planning.md'
+```
+
+默认输出只读预览。可写模板需要已启用的 Inbox、存有获批路由的本机库、有效 v1 清单、Advice 与 Widget State 目的地。缺少运行时权限时回显预览和待核对项。模板不包含清单路径、计划内容、活动回执或凭据。
+
+本机指定入口执行 `planning apply` 与同步；Advice 和 Inbox 分别指定唯一提交方。同一目标日启用计划模板的 Advice 提交时，关闭其他入口对该日的 Advice 自动发布。先读本机预览，再按目标日查重、发布和回读 Advice。单独确认实际活动，按原日与原修订暂存 Inbox，保留原 ID 重跑。只有独立回执成功入库并生成有效投影后，Widget 才显示重点状态。全休省略同日 Advice 和补课安排，主动活动正常显示。

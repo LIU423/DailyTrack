@@ -6,9 +6,9 @@ from decimal import Decimal
 import math
 from zoneinfo import ZoneInfo
 
-from . import notion_api as api, service, storage
+from . import notion_api as api, planning, service, storage
 from .contracts import ContractError
-from .projection import MODULES, SUMMARY, active_routes, timestamp
+from .projection import MODULES, SUMMARY, active_routes, canonical, timestamp
 
 DASHBOARD_ICON = "🌿"
 MODULE_ICONS = {"active": "🌿", "disabled": "⏸️", "archived": "📦"}
@@ -560,9 +560,9 @@ def chunk_rich_text(content, chunk_size=1800):
     return [text(content[i:i + chunk_size]) for i in range(0, max(len(content), 1), chunk_size)]
 
 
-def widget_snapshot_block(projection):
+def widget_snapshot_block(projection, *, snapshot=None):
     """Single JSON code block stored inside the private backend vault sub-page."""
-    raw = projection.matrix_30d.decode("utf-8")
+    raw = (projection.matrix_30d if snapshot is None else canonical(snapshot)).decode("utf-8")
     return {
         "object": "block",
         "type": "code",
@@ -621,6 +621,7 @@ WORKFLOW_TEMPLATES = {
     "morning": "晨间行动卡",
     "evening": "晚间表单与提交",
     "friday": "周五复盘",
+    "planning": "弹性计划与重点回执",
 }
 WORKFLOW_SLOTS = {
     "development": "个人发展",
@@ -630,12 +631,12 @@ WORKFLOW_SLOTS = {
 }
 
 
-def build_prompt(path, config, *, template="project", enable_writes=False):
+def build_prompt(path, config, *, template="project", enable_writes=False, config_path=None):
     """Render one workflow template using only the approved configuration and route aliases."""
     if template not in WORKFLOW_TEMPLATES:
         raise ContractError("VALIDATION_ERROR", "Unknown Notion workflow template")
-    if enable_writes and (template not in ("project", "evening") or not config.live_enabled or not config.inbox):
-        raise ContractError("VALIDATION_ERROR", "Write templates require project or evening and an enabled Inbox")
+    if enable_writes and (template not in ("project", "evening", "planning") or not config.live_enabled or not config.inbox):
+        raise ContractError("VALIDATION_ERROR", "Write templates require project, evening or planning and an enabled Inbox")
     modules = None
     if path is not None and path.is_file():
         with closing(storage.connect(path, readonly=True)) as conn:
@@ -651,7 +652,7 @@ def build_prompt(path, config, *, template="project", enable_writes=False):
         for key, route, alias in (active_routes(inbox, config.scope, modules) if inbox and modules is not None else ())
     ]
     promote = bool(inbox and inbox.auto_promote)
-    if enable_writes and not routes and not promote:
+    if enable_writes and not routes and (template == "planning" or not promote):
         raise ContractError("NOTION_DISABLED", "No active non-sensitive Inbox route is available")
     by_key = {route["route_key"]: route for route in routes}
     fallback = next((key for key in (inbox.fallback_route, "life") if key in by_key), None) if inbox else None
@@ -691,10 +692,33 @@ def build_prompt(path, config, *, template="project", enable_writes=False):
             f"- Widget State 页面：{widget_state_id}。用标记为 DAILYTRACK_WIDGET_SNAPSHOT_V1、时区正确且 as_of 最新的有效代码块。",
             "- 已授权路由看 route_map 和 modules[]，逐日证据看 modules[].days：c 完成、p 部分、i 明确未完成、n 仅记录、u 或缺失为未知。快照保留自身 as_of，避免和摘要、Inbox 叠算。",
         ])
-    if template in ("project", "evening") and routes:
+    if template in ("project", "evening", "planning") and routes:
         lines.extend(["", "## 已批准的基线路由", "| route_key | 别名 | 时区 |",
                       "| --- | --- | --- |"])
         lines.extend(f"| {r['route_key']} | {r['alias']} | {r['timezone']} |" for r in routes)
+    if template == "planning":
+        if enable_writes:
+            if not (advice_id and widget_state_id and planning.configured_manifest(config, config_path)):
+                raise ContractError("NOTION_DISABLED", "Planning writes require a local manifest, Advice and Widget State")
+        lines.extend([
+            "", "## 本地休息与重点",
+            "- 把自然语言解析成统计时区的具体日期、起止日、全天或上午/下午。日期有歧义时先确认。新增连续休息用含首尾的 exceptions；撤销其中一天时拆开原范围，当天恢复周偏好。rest_am 留下午，rest_pm 留上午。",
+            "- 每天最多一个核心交付。半日只安排剩余时段的一项短交付；全天休息保留主动发生的真实记录，跳过今日 Advice 和补课任务。明确未排可保存 focus: null。可选项不给重点关联。",
+            "- 读取当前清单后预览候选。换重点须新增当天更高 revision、新的随机 UUIDv4 和更晚的实际 issued_at，保留全部旧修订和已有回执。同请求内容未变时复用修订。清单只由指定本机执行者写入。用 planning preview --plan 候选文件 --date 当地日期 检查有效结果；授权后用 planning apply --plan 现有清单 --candidate 候选文件，再回读现有清单的 planning preview。",
+            "", "## 当天 Advice 与独立回执",
+            "- 每次实际写入按用户授权选一个执行入口。计划仅本机执行者写，Advice 与 Inbox 仅由各自指定的单一提交方写，SQLite、入库回写和 Widget State 仅由本机同步写。无权限、无工具、无有效预览或用户尚未授权时只回显预览和待核对项。",
+            "- 发布前读最新有效本地预览。工作/半日且有重点时，Advice 只用 title（与获批脱敏重点标签一致）、target_date（当地 YYYY-MM-DD）、bullets（真实换行，1–5 条脱敏行动）、generated_at（实际 UTC 分钟）。正文留空。按当天 target_date 精确查完分页：零条创建，唯一且内容相同复用、保留生成时间，唯一且不同更新原行，多条或查询不完整暂停。结果不明先查原日期。回读父数据源及四个字段后报告。",
+            "- 先核对同日同活动的已入库与待入库行。独立活动写一个 activity.record，用原发生日期、获批 route_key、实际 issued_at、completion_status 和 evidence_status。使用小写 inbox:<UUIDv4>，重试复用原 source_id 和全部输入。旧行已有记录时复用；更正走原本机更正流程。",
+            "- 只对用户明确确认的具体交付，从适用规划修订的本机 planning preview 逐字复制 focus.evidence_ref 到可选 rich_text 属性 focus_ref。核对原发生日、修订、实际 confirmed_at 及获批路由。有实际发生时间用 reported 和原 ISO 偏移；仅有日期且用户批准记账约定时用 date_convention 和路由时区当天 22:00；日期未知用 unknown 并留空。无具体确认时留空；普通活动、选做、仅暂存和部分完成均不判重点完成。",
+            "- 创建前核对 schema。用单行脱敏 title（1–60 字）、schema_version = 1、command_type = activity.record、真实 UTC 分钟 issued_at。completion_status 为 complete、partial、incomplete、unknown 或空；evidence_status 为 confirmed（填实际确认的 UTC 分钟 confirmed_at）或 unverified（confirmed_at 留空）。command_id、imported_at、error_code 和正文留空，status = 待入库。按 source_id 精确重查并回读。待入库只报告已暂存；核实已入库及 command_id 后才报告成功。旧修订和迟到回执沿原日、原修订核对。",
+            "- 同步后检查实际看板的有效投影及截止时间，再报告已显示。明确未做与未知分别报告。缺字段、旧版或过期的投影按旧看板降级。只用获准短标题与行动摘要，原始清单、私人备注和凭据留在本机。",
+        ])
+        return {
+            "inbox_data_source_id": inbox_id, "summary_data_source_id": summary_id,
+            "advice_data_source_id": advice_id, "timezone": timezone, "routes": routes,
+            "prompt": "\n".join(lines) + "\n",
+        }
+
     lines.extend(["", f"主线依序为 {'、'.join(slots.values())}。可选方向为{optional_label}。"])
 
     if template in ("project", "morning"):

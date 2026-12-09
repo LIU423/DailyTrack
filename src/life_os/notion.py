@@ -1,18 +1,20 @@
 """Import the Notion Inbox and publish or reconcile the approved projection."""
 
 import hashlib
+import json
 from importlib.resources import files
 import os
 import sqlite3
 from collections import defaultdict
 from contextlib import suppress
+from datetime import timedelta
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from zoneinfo import ZoneInfo
 
 from pydantic import Field
 
-from . import dashboard, notion_api as api, notion_dashboard, notion_inbox, service
+from . import dashboard, notion_api as api, notion_dashboard, notion_inbox, planning, service
 from .contracts import ContractError, StrictModel, load_json
 from .projection import (BATCH_KEYS, MODULES, SUMMARY, SUMMARY_IDS, Config, Destination,
                          Projection, SnapshotId, canonical, exact_milliseconds,
@@ -125,6 +127,31 @@ class Adapter:
     def export_projection(self, scope, as_of=None):
         return export_projection(self.path, scope, as_of, inbox=self.config.inbox)
 
+    def load_plan(self):
+        return planning.configured_manifest(self.config, self.config_path)
+
+    def widget_snapshot(self, records, *, planning_as_of=None):
+        snapshot = records.matrix_preview()
+        try:
+            manifest = self.load_plan()
+        except ContractError as exc:
+            if exc.code != "NOTION_PLANNING_UNAVAILABLE":
+                raise
+            return snapshot, "unavailable"
+        if manifest is None:
+            return snapshot, "disabled"
+        cutoff = records.as_of if planning_as_of is None else planning_as_of
+        local_day = timestamp(cutoff).astimezone(ZoneInfo(manifest.timezone)).date()
+        today = local_day.isoformat()
+        dates = [(local_day - timedelta(days=offset)).isoformat() for offset in range(29, -1, -1)]
+        days = {}
+        for day in dates:
+            fragment = planning.preview(self.path, manifest, day=day, as_of=cutoff, scope=self.config.scope)
+            if (day == today or fragment["plan_revision"] is not None
+                    or fragment["day_mode"] not in ("work", None)):
+                days[day] = fragment
+        return {**snapshot, "planning": days[today], "planning_days": days}, "included"
+
     def require_destination(self):
         if not self.config.live_enabled or self.config.destination is None or self.client is None or self.state_path is None:
             raise ContractError("NOTION_DISABLED", "Enable an approved Notion destination in the local configuration")
@@ -134,7 +161,8 @@ class Adapter:
         if not self.config.live_enabled or self.config.inbox is None or self.client is None:
             raise ContractError("NOTION_DISABLED", "Enable an approved Notion Inbox in the local configuration")
         return notion_inbox.Importer(self.path, self.config, client=self.client, dry_run=dry_run,
-                                     config_saver=self.save_config if self.config_path is not None else None).run()
+                                     config_saver=self.save_config if self.config_path is not None else None,
+                                     load_plan=self.load_plan).run()
 
     def sync(self, as_of=None, *, html=None):
         self.require_destination()
@@ -145,8 +173,9 @@ class Adapter:
 
         stage = "push"
         try:
-            cutoff = minutes(timestamp(service.now() if as_of is None else as_of))
-            report[stage] = self.push(cutoff)
+            effective_as_of = service.now() if as_of is None else as_of
+            cutoff = minutes(timestamp(effective_as_of))
+            report[stage] = self.push(effective_as_of)
             if not report[stage]["complete"]:
                 return report
             if html is not None:
@@ -208,23 +237,39 @@ class Adapter:
         journal.set_intent(table, source_id, False)
         return match
 
-    def _publish_widget_snapshot(self, destination, journal, records):
+    def _publish_widget_snapshot(self, destination, journal, records, snapshot):
         state_page_id = destination.widget_state_page_id
         if not state_page_id:
             return
         api.validate_page(self.client, state_page_id)
-        block = notion_dashboard.widget_snapshot_block(records)
-        existing_id = journal.state.widget_snapshot_block_id
-        if existing_id and hasattr(self.client, "update_block"):
-            try:
-                self.client.update_block(existing_id, {"code": block["code"]})
-                return
-            except api.NotionError as exc:
-                if not (exc.code in ("NOTION_ACCESS", "NOTION_HTTP") and exc.rejected):
-                    raise
-        response = self.client.append_children(state_page_id, [block])
-        new_id, = api.created_block_ids(response, ["code"])
-        journal.state.widget_snapshot_block_id = new_id
+        block = notion_dashboard.widget_snapshot_block(records, snapshot=snapshot)
+        def read_snapshots():
+            snapshots = {}
+            for item in api.list_blocks(self.client, state_page_id, details=True):
+                if item["type"] != "code":
+                    continue
+                raw = "".join(part.get("plain_text", part.get("text", {}).get("content", ""))
+                              for part in item.get("code", {}).get("rich_text", []))
+                try:
+                    payload = json.loads(raw)
+                except ValueError:
+                    continue
+                if isinstance(payload, dict) and payload.get("marker") == "DAILYTRACK_WIDGET_SNAPSHOT_V1":
+                    snapshots[item["id"]] = payload
+            return snapshots
+
+        existing = read_snapshots()
+        if len(existing) > 1:
+            raise api.NotionError("CONFLICT", "Widget State has multiple snapshots")
+        if existing:
+            snapshot_id, = existing
+            self.client.update_block(snapshot_id, {"code": block["code"]})
+        else:
+            response = self.client.append_children(state_page_id, [block])
+            snapshot_id, = api.created_block_ids(response, ["code"])
+        if read_snapshots() != {snapshot_id: snapshot}:
+            raise api.NotionError("NOTION_RESPONSE", "Widget State snapshot could not be confirmed")
+        journal.state.widget_snapshot_block_id = snapshot_id
         journal.save()
 
     def _publish_dashboard(self, destination, journal, records):
@@ -302,9 +347,10 @@ class Adapter:
 
     def push(self, as_of=None):
         """The CLI generates and publishes its batch directly from one snapshot."""
-        return self._publish(self.export_projection(self.config.scope, as_of))
+        cutoff = service.now() if as_of is None else as_of
+        return self._publish(self.export_projection(self.config.scope, cutoff), planning_as_of=cutoff)
 
-    def _publish(self, records):
+    def _publish(self, records, *, planning_as_of=None):
         expected = {table: {row["source_id"]: row for row in rows}
                     for table, rows in records.preview().items()}
         destination = self.require_destination()
@@ -368,7 +414,10 @@ class Adapter:
                 report["summary_status"] = "confirmed"
             if destination.widget_state_page_id:
                 table, source_id = "WidgetSnapshot", destination.widget_state_page_id
-                self._publish_widget_snapshot(destination, journal, records)
+                snapshot, planning_status = self.widget_snapshot(records, planning_as_of=planning_as_of)
+                self._publish_widget_snapshot(destination, journal, records, snapshot)
+                if self.config.planning_manifest is not None:
+                    report["planning_status"] = planning_status
             if destination.dashboard_page_id:
                 table, source_id = "Dashboard", destination.dashboard_page_id
                 self._publish_dashboard(destination, journal, records)

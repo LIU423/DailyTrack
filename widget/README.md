@@ -25,10 +25,12 @@ node widget/dev.js --demo
 # Supports ?lang=zh-CN|zh-TW|en|ja &theme=light|dark &view=overview|matrix|insights|log
 ```
 
+Open the [completed focus demo](http://127.0.0.1:8787/?m12=revised_focus_complete) or the [full rest day demo](http://127.0.0.1:8787/?m12=range_rest_hides_prior_plan), then switch between Overview and Matrix. In a Codex desktop chat with a Browser panel, open the same local URL in the panel.
+
 Run unit tests:
 
 ```powershell
-node --test widget/core.test.js
+node --test widget/core.test.js widget/ui.m12.test.js
 ```
 
 ## Environment Variables (Secrets)
@@ -74,6 +76,8 @@ npx wrangler deploy
    - **Android (Chrome / Edge)**: Browser menu → **Add to Home screen / Install app**.
    - **iOS (Safari)**: Share icon → **Add to Home Screen**.
    - **Windows / macOS (Chrome / Edge)**: Address bar install icon → **Install DailyTrack**.
+
+For a live focus card, configure the approved local manifest, Advice source, and Widget State destination. See the [elastic planning contract](../docs/ELASTIC_PLANNING_CONTRACT.md#m12-c-本机写入与同步).
 
 ## Security, Privacy & Future Extensions
 
