@@ -8,9 +8,17 @@
 
 **English** | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
 
-I wanted to keep those few lines of daily check-ins without filling out a form for every small thing. DailyTrack connects natural-language check-ins in ChatGPT, a headless Notion bridge, your local SQLite source of truth, and a full-screen phone/desktop PWA—keeping unscheduled days, rest days, missing feedback, partial progress, and explicit misses cleanly separated. You can also run it 100% locally offline at any time.
+DailyTrack is a journal you can write in your own words. Tell your AI assistant what happened today. It organizes what you want to keep and suggests a next step for tomorrow. You can ask it to account for your goals, energy, mood, or even the weather.
 
-[How a Day Works](#how-a-day-works) · [Set Up with Dot / AI Assistant](#set-up-with-dot-or-your-ai-assistant-recommended) · [Try the Synthetic Demo](#try-the-synthetic-demo) · [Manual Setup from Scratch](#manual-setup-from-scratch) · [Backup & Privacy Boundaries](#backup--privacy-boundaries) · [Documentation Index](#documentation-index)
+## Quick start
+
+Copy this into **Dot** or another assistant such as **Codex**, **Claude Code**, or **Antigravity**. Start with the smallest setup that suits you.
+
+```text
+Help me get started with DailyTrack. Read https://github.com/LIU423/DailyTrack and show me the simplest way to write a short check-in and get a suggestion for tomorrow. Ask what I want to track and what tomorrow’s advice should consider. Guide me through one example before adding any optional integrations. If you can set it up locally, help me do so. Ask before connecting accounts or syncing my data.
+```
+
+A chat-only assistant can guide you; installation needs an assistant with local terminal access or the manual steps below.
 
 <table>
   <tr>
@@ -51,15 +59,20 @@ I wanted to keep those few lines of daily check-ins without filling out a form f
 
 ## How a Day Works
 
-In the morning, you check today's schedule and single core focus. In the evening, you send a few lines of natural-language check-in in ChatGPT:
+Write a few lines in the evening, the way you would in a journal. For example:
 
-> Listened to a 25-minute English podcast today—done; only did half the warm-up for training; finished today's focus "Publish one-page overview"; nothing else scheduled.
+> I went for a 25-minute walk and got halfway through my portfolio page. Tomorrow looks rainy, and I don’t have much energy. What’s one thing I could do?
 
-Your check-in stages in your private Notion `Inbox`. On schedule, your local machine validates, deduplicates, and writes the confirmed facts into local SQLite, then publishes allowlisted sanitized summaries and a 30-day state snapshot back to Notion. The next morning—and throughout the day—your phone and desktop PWA shows today's focus, live activity records, and 30-day trends.
+The assistant shows what it would record before you submit. Once the check-in is saved, you can review it on the dashboard. When you use the advice workflow, tomorrow’s suggestion is separate from today’s record. You can ask for one priority, change the plan, or take a rest day. Rest and unplanned days don’t count as missed work.
 
-- **Changing focus never rewrites history**: If you revise today's focus, earlier receipts stay attached to their original date and plan revision. Only a confirmed activity receipt matching the active revision lights up today's focus—plans alone never count as completion.
-- **No streak guilt**: Rest days, unscheduled items, missing feedback (`unknown`), partial progress (`partial`), and explicit misses (`incomplete`) stay distinct, with zero automatic carryover debt the next day.
-- **Local SQLite remains the single source of truth**: Notion acts strictly as a headless bridge; ChatGPT daily advice stays in the presentation layer and is never written back into SQLite.
+### What to track
+
+A **module** is a category you want to follow, like Exercise. A **submodule** is an optional breakdown, like Walking or Strength. An **activity** is what actually happened, like “walked for 25 minutes.” Start with a few broad categories. Ask your assistant to suggest modules or submodules as your needs change. If you enable [module promotion](docs/NOTION_SETUP.md), the AI can help create an approved submodule through your configured workflow; it won’t silently create routes or move old records.
+
+Use DailyTrack locally, or add Notion sync and the phone dashboard later. The setup guide below covers both.
+
+<details>
+<summary>How data moves</summary>
 
 ```mermaid
 flowchart LR
@@ -71,27 +84,9 @@ flowchart LR
     D -->|"report html"| E["Single-File Offline HTML Report"]
 ```
 
-## Set Up with Dot or Your AI Assistant (Recommended)
+</details>
 
-The fastest way to get everything working is to let **Dot in the ChatGPT app** (or another AI assistant with local terminal and file access, such as **Codex**, **Claude Code**, or **Antigravity**) walk through the setup with you. Copy and send the prompt below—it checks your machine, connects Notion and the PWA, and verifies the whole loop with a test check-in:
-
-```text
-Please help me set up the complete DailyTrack daily workflow: check today's focus and rest schedule in the morning, submit natural-language check-ins in ChatGPT in the evening, stage check-ins in Notion Inbox, periodically validate and write them into local SQLite on my machine, and view today's status and 30-day history in the phone and desktop PWA.
-
-Use the official repository https://github.com/LIU423/DailyTrack and follow its current README and companion docs.
-
-1. Inspect and install. First check my machine's Git, Python 3.12, and whether I already have the official repository, data directory, Notion config, sync task, or PWA. If this is a fresh setup, start by cloning the repo, preparing an isolated Python environment, installing DailyTrack, and initializing local SQLite. If parts already exist, verify and continue without overwriting existing records, configs, or tasks.
-
-2. Configure tracking and planning. Follow the repository docs to configure private Notion Inbox, Modules, Daily Summary, Advice, and Widget State, and generate the project, morning, evening, Friday, and elastic planning templates. Ask me in one batch for the decisions I need to make: timezone, modules, recurring rest days, and tracking scope.
-
-3. Wire up sync and the dashboard. Dry-run local sync first and verify the sync scope, then set up scheduled sync supported by my OS and connect or deploy the read-only PWA. Complete all safe local steps directly. Whenever login, Notion authorization, secrets, enabling a scheduled task, or cloud deployment requires my action, group those steps clearly for me.
-
-4. Verify the full loop. Using an isolated test config and a single synthetic check-in, verify ChatGPT submission, Notion Inbox staging, local SQLite intake, idempotent deduplication on re-run, Widget State update, and live PWA rendering. Also verify that today's focus or rest schedule displays properly.
-
-At the end, tell me where to submit evening check-ins, where to check today's focus in the morning, how to open the PWA on my phone, and when automatic sync runs. List any steps that still need my action or remain unverified.
-```
-
-## Try the Synthetic Demo
+## Try the demo
 
 Want to click through the dashboard before setting anything up? Requires only **Node.js 22+**—no Python install, no Notion account or token, and zero access to any personal database:
 
