@@ -1,162 +1,216 @@
-# DailyTrack
+<div align="center">
+  <img src="./src/life_os/_notion_icon.png" alt="DailyTrack" width="64" height="64" />
+  <h1>DailyTrack · 照常寫日記，AI 自動幫你整理</h1>
+  <p><strong>把日記傳給 Dot 或常用的 AI 助手。它會依你的分類整理今天的紀錄，再配合你的目標建議明天做什麼。</strong><br />設定好定時提醒和看板同步後，隔天早上助手會提醒你，看板上也能看到同一份建議。</p>
+  <p><a href="./README.md">English</a> · <a href="./README.zh-CN.md">简体中文</a> · <strong>繁體中文</strong> · <a href="./README.ja.md">日本語</a></p>
+  <p>
+    <a href="#手動安裝"><img src="https://img.shields.io/badge/Python-3.12-1b4332?style=flat-square" alt="Python 3.12" height="20" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat-square" alt="MIT License" height="20" /></a>
+  </p>
+</div>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-2d5a3c?style=flat-square)](LICENSE)
-![Python 3.12](https://img.shields.io/badge/Python-3.12-3776ab?style=flat-square&logo=python&logoColor=white)
-![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?style=flat-square&logo=node.js&logoColor=white)
-![Storage: Local-first SQLite](https://img.shields.io/badge/Storage-Local--first%20SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
-![PWA: Zero-dep · 4 Locales](https://img.shields.io/badge/PWA-Zero--dep%20%C2%B7%204%20Locales-2d5a3c?style=flat-square)
+<p align="center"><a href="#先試記一筆">傳給助手的第一句話</a> · <a href="#詳細功能">詳細功能</a> · <a href="#手動安裝">手動安裝</a> · <a href="#網頁看板示範">網頁看板示範</a></p>
 
-[English](README.md) | [简体中文](README.zh-CN.md) | **繁體中文** | [日本語](README.ja.md)
+<p align="center">
+  <a href="./docs/images/demo-desktop-zh-tw.gif"><img src="./docs/images/demo-desktop-zh-tw.gif" width="800" alt="電腦版的近期趨勢、活動矩陣與每日明細" /></a>
+  <br />
+  <sub>網頁看板示範 · 用虛構資料查看每日建議、活動紀錄和近期變化</sub>
+</p>
 
-DailyTrack 讓你像平常一樣寫日記。跟 AI 助手說說今天做了什麼，它會整理你想留下的紀錄，再給你一個明天可以做的建議。你可以請它參考最近的目標、當天的精神、心情，甚至天氣。
+## 先試記一筆
 
-## 快速開始
-
-把下面這段發給 **Dot**，或你平常用的 **Codex、Claude Code、Antigravity**。請助手從適合你的最簡單用法開始。
+把下面這段傳給 **Dot 或你常用的 AI 助手**，先用一小段虛構日記試試。
 
 ```text
-我想開始用 DailyTrack。請先看 https://github.com/LIU423/DailyTrack ，帶我用最簡單的方式寫一則日常紀錄，並取得一個明天的建議。先問我想記錄什麼、給建議時要考慮什麼。先用一個例子走一遍，再視需要加入其他功能。如果你能操作本機，可以幫我設定；連接帳號或同步我的資料前先問我。
+請依照 https://github.com/LIU423/DailyTrack 目前的繁體中文 README 帶我試用。
+這是我的模擬日記。「今天終於備齊了應徵資料，等朋友看完履歷再投。晚餐後散步走了七千多步。」
+請依分類、活動和進度整理成紀錄，先給我看草稿，再建議明天先做什麼。
+如果能使用本機終端機，請先徵得我同意，依「手動安裝」的暫存範例只存散步這一筆，並開啟 walk.html。
+否則請提供操作步驟。請說明實際完成了哪一步。不要連結帳號或使用我平常的資料庫。
 ```
 
-只能聊天的助手也能帶你試一次。安裝可交給能使用本機終端機的助手，或參考下方的手動設定。
+你也可以[手動執行範例](#手動安裝)。開啟 `walk.html`，在「近期记录与时间流」找到 `Walking` 和散步備註。本機 HTML 介面使用簡體中文。
 
-<table>
-  <tr>
-    <td width="70%" valign="top">
-      <img src="docs/images/demo-desktop-zh-tw.gif" alt="DailyTrack 桌面端網頁看板示範（合成範例資料）" />
-      <br />
-      <sub>桌面端網頁視圖：總覽、30 日走勢、矩陣與日詳情、洞察，以及彈性計畫重點／休息日與深淺色切換</sub>
-    </td>
-    <td width="30%" valign="top">
-      <img src="docs/images/demo-mobile-zh-tw.gif" alt="DailyTrack 手機端獨立 PWA 示範（合成範例資料）" />
-      <br />
-      <sub>手機端獨立 PWA：四欄底部導覽、當日重點卡片與深淺色切換</sub>
-    </td>
-  </tr>
-</table>
+## 詳細功能
+
+### 1. 照常寫日記，AI 自動整理成結構化紀錄
+
+**你在週二晚上寫下的日記**
+
+> 今天總算把應徵資料都備齊了。想等朋友看完履歷再投，晚上就先休息。吃完飯出去走走，沒想到走了七千多步。對了，還做了十五分鐘的肌力訓練。
+
+**AI 自動整理的紀錄（草稿）**
+
+| 分類 | 活動 | 進度 |
+| --- | --- | --- |
+| 個人成長 → 求職 | 準備應徵資料 | 已備齊，等朋友回覆，尚未投遞 |
+| 運動 → 散步 | 走了七千多步 | 已完成 |
+| 運動 → 肌力訓練 | 訓練 15 分鐘 | 已完成 |
+
+寫的時候不用想該填哪一欄。助手依現有分類整理，沒提到的英語練習就留白。「七千多步」保留原本的說法，備註裡的 15 分鐘也不會計入計時統計。你確認後，有本機權限的助手可以依[紀錄指南](docs/AGENT_INTAKE_SOP.md)檢查有沒有重複、儲存活動並產生新報表。
+
+> 訓練其實是週一的。週一我還用英語講解完一道題，幫我補記一下。
+
+請助手先核對這兩天的紀錄。已存入的訓練用 `activity.correct` 改回週一，英語口說查不到才補記。有好幾筆都可能符合時，先問清楚。後來你說「剛投了」，再依實際投遞日記下這一步，保留週二準備資料的進度。
+
+### 2. 晚上討論明天做什麼，早上收到提醒
+
+**週二晚上**，你說「這週優先找工作，但履歷還在等朋友回覆」。助手可以從日記裡找出一件現在就能做的事。
+
+> 明天先準備一個面試時能分享的專案經驗。挑一個你解決過的問題，寫下當時的困難和你的做法。履歷等朋友回覆再改。
+
+**週三早上**，助手在你設定的時間提醒你。打開手機看板，也能看到昨晚決定的重點和行動步驟。
+
+> 早安！今天先挑一個專案，寫下你解決了什麼問題、怎麼解決的。
+
+這需要在支援排程的助手裡設定早晚提醒，並依[助手工作流程](docs/NOTION_WORKFLOW.md)授權發佈建議。晚間送出紀錄後，助手可以把一個重點和 1–5 個行動步驟寫進 Notion 的 Advice。晨間助手和網頁看板都依日期讀取，明天的建議不會提前取代今天的有效建議。只想在對話裡討論，也可以不發佈。
+
+### 3. 用自己的話調整計畫和休假
+
+> 明天下午休息，上午只有十分鐘。把專案經驗縮成兩句話。要是起床還很累，就留白。
+
+規則隨時可以改。體力、心情和天氣由你提供，或由助手透過獲授權的工具查詢。長期清單可以另外保留「等回覆 → 改履歷 → 投遞」和「暫緩英語考試」，當天只挑眼前能做的一步。換對話時，記得帶上仍適用的規則和清單。
+
+想把安排留在[每日計畫檔](docs/ELASTIC_PLANNING_CONTRACT.md)裡，可以按星期幾設定工作、全天休息、上午休息或下午休息。預設每天都是工作日。單日或連續日期的例外設定優先，例如把這週日的休假換到週六，或連休三天。用 `planning preview` 預覽，確認後用 `planning apply` 更新現有檔案。
+
+### 4. 分類跟著生活一起變
+
+> 以後把英語口說單獨記在「個人成長 → 英語」下面，跟解題練習分開。先別動以前的紀錄。
+
+「個人成長」是模組，「英語」和「求職」是子模組，「用英語講解完一道題」是一筆活動。矩陣中，父模組本身或底下任何一層當天有一筆完成紀錄，父模組那格就可能顯示完成。想知道履歷投了沒，還是要看求職明細。
+
+一開始只設幾個大類就夠了。如果最近常在日記裡提到攝影，週五回顧時助手可以依獲准查看的近期紀錄，建議把攝影獨立出來。新增分類和移轉舊紀錄分別由你決定。
+
+經你確認後，有本機權限的助手可以用 `module` 指令新增、重新命名、移動模組或變更設定。每個要記活動的模組都得單獨設定活動類型，子模組不會繼承父層定義。已有的類別可依目前有效的設定記錄。[模組與指令範例](docs/CONTRACTS.md#m2-module-commands-and-queries) · [設定範例](examples/module-config.synthetic.json)
+
+### 5. 週五用現有日記回顧，不用再寫一份週報
+
+把[週五回顧範本](docs/NOTION_WORKFLOW.md)加到晨間任務裡。助手可以在週五早上回顧上週五到本週四的紀錄，整理成果、遇到的困難和下週重點。假設你後來補了一句「週四收到回覆，改完就投了」，助手就能串起這幾天的進度。
+
+> **本週進度**　週二備齊資料，週四修改後投遞。
+>
+> **遇到的困難**　等朋友回覆期間，履歷暫時沒辦法定稿。
+>
+> **下週試試**　把履歷寄給朋友時，順手挑好一個面試能用的例子。
+
+補記依實際發生日計入。沒回報的部分保留未知，資料不足時略過完成率。
+
+### 6. 從一天的明細看到一個月的變化
+
+**本機 HTML** 可查看近 7 天或 30 天的報表。開啟「活动节律」的七天矩陣，點週一看訓練和英語口說，點週二看散步和準備應徵資料。清除日期篩選，再選「求職」，就能找到實際投遞的那天。[查看七天矩陣範例](docs/images/dashboard-rhythm.png)
+
+**網頁看板** 的「矩陣」可以切換 7、14、30 天。在「洞察」裡單選英語，看看最近一個月通常在星期幾練習，再比較近 7 天和近 30 天的表現，決定要不要換個練習時間。
+
+### 7. 休假照樣能記錄，完成今日重點才會亮起
+
+全天休息會隱藏原來的重點。想出去散步照樣能記，明天也不會自動補排。工作日和只休半天的日子最多排一個重點。
+
+- **看模組排程。** 設定每週排程後，矩陣會區分沒有安排、排了還沒回報，以及明確說沒做的情況。
+- **看今日重點。** 串接每日計畫並同步到網頁看板後，明確留白是「未排」，證據不足是「未知」，確認沒做才是「明確未做」。
+- **看完成標記。** 把「寫完整經驗」改成「寫兩句話」後，請助手把你確認的完成紀錄連到當天的新版重點。活動在核准的統計範圍內、存入資料庫並同步後，網頁重點卡才會亮起並打勾。一般的求職活動、舊版回報和待匯入紀錄都不能代替它。
+
+### 8. 用手機看進度，長期紀錄自己保管
+
+活動存在本機 SQLite，可以離線查看產生的 HTML，也可以匯出備份。想在外面查看，依[部署指南](widget/README.md)設定唯讀網頁看板，再加入手機主畫面。
+
+電腦暫時離線時，網頁也能顯示近期寫進 Notion Inbox 的活動，並標示哪些還在等候匯入。本機同步成功後再核對匯入狀態。你可以選擇同步哪些模組、顯示什麼別名，以及排除哪些敏感分類。傳給線上助手或寫進 Notion 的內容會離開本機。
+
+<p align="center">
+  <a href="./docs/images/demo-mobile-zh-tw.gif"><img src="./docs/images/demo-mobile-zh-tw.gif" width="252" alt="手機版的當日總覽與重點卡" /></a>
+  <br />
+  <sub>手機看板示範 · 虛構資料</sub>
+</p>
+
+## 手動安裝
+
+從儲存庫根目錄開始。還沒有原始碼就先下載解壓縮，或用 Git 取得。
+
+```sh
+git clone https://github.com/LIU423/DailyTrack.git
+cd DailyTrack
+```
+
+啟用獨立的 **Python 3.12** 環境後再安裝。使用 Conda 時可先執行 `conda env create -f environment.yml`，再執行 `conda activate dailytrack`。只用本機報表可以略過 Node.js 和 Notion。
+
+```sh
+python -m pip install -e .
+```
 
 <details>
-<summary>查看純本機離線 HTML 看板截圖（無需 Node.js 或任何雲端服務）</summary>
+<summary>試記一筆虛構的散步紀錄，產生 walk.html</summary>
 
-![DailyTrack 本機離線 HTML 看板桌面端（合成範例資料）](docs/images/dashboard-desktop.png)
+在儲存庫根目錄執行 `python`，將以下整段貼到 Python 互動視窗。每次都會建立一個暫存目錄，僅供這組範例指令使用。開啟最後印出的路徑，查看 `Walking` 底下的 `Walked over 7,000 steps`。輸入 `exit()` 回到終端機。
 
-<table>
-  <tr>
-    <td width="66%" valign="top">
-      <img src="docs/images/dashboard-rhythm.png" alt="本機離線 HTML 看板最近 7 天活動節律矩陣與模組列表（合成資料）" />
-      <br />
-      <sub>單檔離線 HTML 看板：支援 7/30 日切換、時長柱狀圖／活動節律矩陣與子樹篩選</sub>
-    </td>
-    <td width="34%" valign="top">
-      <img src="docs/images/dashboard-mobile.png" alt="本機離線 HTML 看板行動端窄螢幕視圖（合成資料）" />
-      <br />
-      <sub>窄螢幕與手機離線檢視，零外部網路請求</sub>
-    </td>
-  </tr>
-</table>
+```python
+import json, os, subprocess, sys, tempfile
+from datetime import datetime
+from pathlib import Path
+from uuid import uuid4
+
+folder = Path(tempfile.mkdtemp(prefix="dailytrack-demo-"))
+env = dict(os.environ, LIFE_OS_DATA_DIR=str(folder), LIFE_OS_TIMEZONE="Asia/Shanghai")
+def run(*args, data=None):
+    cmd = [sys.executable, "-X", "utf8", "-m", "life_os", "--json", *args]
+    return json.loads(subprocess.check_output(cmd, env=env, input=data))["result"]
+
+setup = run("setup")
+mid = run("module", "create", "Walking")["id"]
+config = "examples/module-config.synthetic.json"
+event = json.loads(Path(config).read_text(encoding="utf-8"))["event_types"][0]
+revision = run("module", "configure", mid, config)["revision"]
+now = datetime.now().astimezone().isoformat()
+entry = {
+    "schema_version": 1, "command_id": str(uuid4()), "command_type": "activity.record",
+    "issued_at": now, "provenance": {"channel": "manual", "client_id": "demo", "actor": "demo"},
+    "payload": {"module_id": mid, "event_type_id": event["id"], "definition_revision": revision,
+                "occurred_at": now, "completion_status": "complete", "evidence_status": "unknown",
+                "fields": {"note": "Walked over 7,000 steps"}}
+}
+saved = run("submit", "-", data=json.dumps(entry).encode())
+report = run("report", "html", str(folder / "walk.html"))
+print(folder / "walk.html")
+```
 
 </details>
 
-## 一天怎麼用
+### 開始寫自己的日記
 
-晚上像平常說話一樣寫幾句，例如：
-
-> 今天走了 25 分鐘，作品集頁面寫了一半。明天可能下雨，我也有點累，幫我挑一件能做的事。
-
-助手會先讓你看它準備記什麼，確認後再送出。紀錄儲存後可以在看板回顧；若啟用了建議流程，明天的建議會與今天的紀錄分開。你可以只排一件重點，也可以改計畫或休息。沒安排與休息都不算未完成。
-
-### 想記錄哪些事
-
-**模組**是想長期記錄的一類事，例如「運動」；**子模組**是選用的細分，例如「步行」或「肌力訓練」；**活動**是實際發生的事，例如「走了 25 分鐘」。開始用幾個大類就好，之後可以請助手建議怎麼細分。啟用[模組晉升](docs/NOTION_SETUP.md)後，AI 也能依已設定的流程協助建立你確認的子模組，不會擅自開啟同步路由或搬動舊紀錄。
-
-可以只在本機使用，需要時再加 Notion 同步與手機看板。下方的設定指南包含這兩種用法。
-
-<details>
-<summary>資料如何流動</summary>
-
-```mermaid
-flowchart LR
-    B["ChatGPT / Notion MCP\n（自然語言回執與建議）"] -->|"寫入待入庫 / 建議"| C["Notion 無頭中轉層\n(Inbox / Modules / Summary / Advice / Widget State)"]
-    C -->|"本機定時 notion sync\n（驗證去重後落庫）"| D["本機 SQLite\n（唯一事實來源）"]
-    D -->|"白名單去識別投影\n+ 30 日狀態快照"| C
-    C -->|"唯讀拉取去識別資料"| F["手機與桌面獨立 PWA\n(Cloudflare Workers / Vercel)"]
-    A["命令列 / 本機 AI 助手\n（純本機直連入口）"] -->|"submit"| D
-    D -->|"report html"| E["單檔離線 HTML 看板"]
+```sh
+python -m life_os setup
 ```
 
-</details>
+第一次執行會在 `~/.personal-life-os` 建立 `life-os.sqlite3` 和 `dailytrack.html`。新資料庫沒有預設模組。先告訴助手你想記的第一類活動，例如「運動 → 散步」。也可以自行用 `module create`、`module configure` 建好分類，再依[指令格式](docs/CONTRACTS.md#m3-records-and-corrections)用 `submit` 送出活動。
 
-## 先試合成示範
+- **目錄和日期。** 自選目錄時，在同一個終端機為所有指令設定 `LIFE_OS_DATA_DIR`，指向儲存庫外的目錄。`setup --data-dir` 只適用於當次。報表時區預設為 `Asia/Shanghai`，可用 `LIFE_OS_TIMEZONE` 修改。
+- **保存與換機。** HTML 是含明細的靜態快照。用 `python -m life_os report html ../review-01.html` 產生新檔案，每次換檔名。請勿將報表與資料庫放進 Git。換機或重新開始前，用 `exchange export` 備份，另存計畫和同步設定。完整還原前請在新目錄初始化空資料庫，再用 `exchange import` 加 `--dry-run` 預先檢查。確認還原成功前保留原目錄。[備份與還原](docs/CONTRACTS.md#m6-local-snapshot-exchange-format-1)
 
-想先點開看板看看效果再決定是否部署？只需 **Node.js 22+**，無需安裝 Python、無需 Notion 帳號或權杖，也不會連線任何個人資料庫：
+## 網頁看板示範
+
+只想看看效果，在原始碼根目錄用 **Node.js 22+** 執行以下指令，無需安裝 Python 或連結帳號。
 
 ```sh
 node widget/dev.js --demo
 ```
 
-開啟 [本機示範看板](http://127.0.0.1:8787/?lang=zh-TW) 即可瀏覽「總覽 / 矩陣 / 洞察 / 日誌」四個視圖，並切換深淺色與四語（如需載入自託管字體，可先執行一次 `node widget/scripts/prepare-fonts.mjs`；註：介面已完整支援四語，`widget/core.js` 內建的範例條目為簡體中文，上方動圖為對應語系的合成預覽）。
+開啟[重點已完成](http://127.0.0.1:8787/?m12=revised_focus_complete&lang=zh-TW)或[全天休息](http://127.0.0.1:8787/?m12=range_rest_hides_prior_plan&lang=zh-TW)，從「總覽」切到「矩陣」。這裡使用另一組虛構資料，包含簡體中文範例名稱，讀不到你的 `walk.html`。如果目前使用的應用程式有瀏覽器側邊欄，也可以在那裡開啟連結。按 `Ctrl+C` 停止示範。
 
-想看彈性計畫在看板上的呈現，可直接開啟兩個合成情境，並在「總覽」與「矩陣」之間切換：
+## 需要跨裝置時再串接 Notion
 
-- [當日重點已完成](http://127.0.0.1:8787/?m12=revised_focus_complete&lang=zh-TW)
-- [全天休息](http://127.0.0.1:8787/?m12=range_rest_hides_prior_plan&lang=zh-TW)（全天休息不計為失敗，仍可檢視主動紀錄）
+1. 依[設定指南](docs/NOTION_SETUP.md)準備私人的 Inbox、Modules 和 Daily Summary，執行 `python -m life_os setup --notion`。精靈會產生本機設定與唯讀提示詞，預設關閉實際同步。設定權杖、啟用 `live_enabled`，先用測試資料預覽匯入結果，再依[助手工作流程](docs/NOTION_WORKFLOW.md)授權寫入。
+2. 助手依核准的分類對應，把去除敏感資訊的活動放進 **Inbox**。此時只是暫存。本機 `notion pull` 或 `notion sync` 匯入成功後，核對該列的「已入库」及指令 ID。Inbox 不會把整段日記或標題複製成本機備註。更正已匯入的活動請在本機修訂。
+3. `notion sync` 也會發佈核准的彙總資料。依[部署指南](widget/README.md)設定 Widget State 和唯讀 PWA，查看同步後的狀態。重點卡需要設定 `planning_manifest`，透過 Inbox 確認重點時，還要升級該表並填入計畫預覽裡的重點參照。文字建議可另接 Advice。網頁可能先顯示待匯入的資料，是否更新請以實際畫面為準。手動同步驗證成功後，可選用指南中的 Windows 排程工作。
 
-## 手動從零搭建
+<details>
+<summary>讓助手透過 Inbox 新增分類或移轉舊紀錄</summary>
 
-想自己一步步配好，或者只用到其中一部分功能，可以按下面 4 步順序操作。**第 1 步做完就能在本機紀錄和查看離線看板**；第 2–4 步再依序接上 ChatGPT 回執、自動同步和手機看板。
+預設只能按現有對應記活動。要新增模組或子模組，先授權升級 Inbox，執行 `notion upgrade-inbox` 並另行開啟 `inbox.auto_promote`，重新產生助手提示詞。確認名稱、父層和新路由後，匯入核准的 `module.promote` 會建立模組、設定活動類型並登錄路由。只新增時請留空 `migrate_source_ids`。移轉須另行確認並先備份，指定的舊活動會換 ID，原修訂版本會被移除。[詳細條件](docs/CONTRACTS.md#可选模块提升与历史回填)
 
-| 使用方式 | 所需環境 | 平時怎麼記 | 怎麼看看板 | 資料是否離開本機 |
-| --- | --- | --- | --- | --- |
-| **完整日常閉環（第 1–4 步）** | Python 3.12 + 私有 Notion + ChatGPT + Cloudflare Workers / Vercel | ChatGPT 自然語言回執 → Notion Inbox → 本機 `notion sync` | 手機與桌面獨立 PWA + 本機離線 HTML | 僅出站去識別白名單與選用 `Advice` |
-| **本機 + 彈性計畫** | Python 3.12 | v1 JSON 清單 + 已確認活動回執 | 本機 `planning preview`（啟用 Notion／PWA 時可同步） | 預設否 |
-| **純本機離線（僅第 1 步）** | Python 3.12 | 命令列或本機 AI 助手 | 單檔離線 HTML / 終端彙整 | 否，完全離線 |
+</details>
 
-### 1. 安裝並開啟本機看板
+## 常見問題
 
-複製正式儲存庫 `LIU423/DailyTrack`，建立並啟用 **Python 3.12**（`>=3.12, <3.13`）隔離環境（使用 Conda 可直接執行 `conda env create -f environment.yml && conda activate dailytrack`，也可用自己的虛擬環境），接著在儲存庫根目錄執行：
+**一定要連 Notion 嗎？** 不需要。本機指令和 HTML 可以獨立使用。傳給線上助手或寫進 Notion 的內容會離開本機，請先移除敏感資訊。
 
-```sh
-python -m pip install -e .
-python -m life_os setup
-```
+**只有聊天助手可以嗎？** 可以先整理紀錄和討論明天的安排。存到本機需要你或獲授權的助手執行指令。
 
-執行後會印出 `dailytrack.html` 的路徑，點開就能看到你的本機離線看板。SQLite 資料庫（`life-os.sqlite3`）和報告預設放在儲存庫之外的 `~/.personal-life-os`（可用 `--data-dir <目錄>` 與 `--timezone <IANA時區>` 自訂，程式不會把個人資料建在 Git 儲存庫內）。
-
-> 只想純本機使用？做到這裡就可以直接開始——依 [日常回執入庫指南](docs/AGENT_INTAKE_SOP.md)（簡體中文）讓本機 AI 助手幫你錄入，或直接使用命令列（`life-os module`、`life-os submit`、`life-os analytics report`、`life-os report html`；規格見 [docs/CONTRACTS.md](docs/CONTRACTS.md)）。
-
-### 2. 接入 ChatGPT 和 Notion
-
-先在自己的 Notion 私有空間按指南建好並授權 `Inbox`、`Modules` 與 `Daily Summary` 三張表，再執行精靈產生本機設定（預設關閉自動同步、不索取權杖）與提示詞模板：
-
-```sh
-python -m life_os setup --notion
-```
-
-接著按指南把產生的專案入口和晚間回執模板裝到 ChatGPT，並跑一次唯讀同步預演，確認設定無誤後再進入下一步。[Notion 設定指南](docs/NOTION_SETUP.md)（簡體中文） · [ChatGPT 工作流](docs/NOTION_WORKFLOW.md)（簡體中文）
-
-### 3. 先用測試資料試通一次，再開啟定時同步
-
-正式啟用自動同步前，先用隔離測試資料走一遍完整閉環：送一筆測試回執 → 確認它進入 Notion `Inbox` → 手動跑一次同步，看它寫入本機 SQLite → 再重跑一次同步，確認不會重複記兩筆。確認通過後，再按指南設定本機定時同步。[同步與排程工作](docs/NOTION_SETUP.md)（簡體中文）
-
-### 4. 在手機上看當天重點和歷史變化
-
-依契約配好日計畫清單（可先用合成範例在本機預覽：`python -m life_os --json planning preview --plan examples/elastic-planning.synthetic.json --date 2025-07-03 --as-of 2025-07-03T19:00:00+08:00`）、Notion `Advice` 與 `Widget State`，再把零相依唯讀 PWA（`widget/`）部署到 Cloudflare Workers 或 Vercel。在手機瀏覽器開啟一次解鎖連結（寫入 `HttpOnly; Secure` Cookie 後會自動跳回乾淨 `/` 網址，不把金鑰留在網址列）並加入主畫面，用測試資料確認手機上能看到當天重點、休息安排與活動紀錄。[彈性計畫設定](docs/ELASTIC_PLANNING_CONTRACT.md)（簡體中文） · [PWA 部署與安裝](widget/README.md)（英文）
-
-## 備份與隱私邊界
-
-- **本機 SQLite 是唯一事實來源**：斷網、停用 Notion 或不部署 PWA 都不影響本機紀錄、統計與離線 HTML 看板。可用 `life-os exchange export <路徑>.jsonl` 匯出附 SHA-256 校驗的 UTF-8 JSONL 單檔備份，並以 `life-os exchange import <路徑>.jsonl --dry-run` 預檢還原（不會執行輸入內的設定或 SQL）。
-- **選用雲端出站白名單**：啟用 Notion／PWA 同步時，只同步核准模組的顯示別名、狀態、7/30 日彙整、去識別 30 日狀態編碼與核准重點短標題；預設不上傳自由文字備註、原始活動標題、敏感分支與敏感歷史、本機模組 UUID 或完整個人資料庫。選用的 ChatGPT `Advice` 僅停留在展示層，絕不寫回 SQLite。
-- **個人資料不進 Git**：個人資料庫、備份、本機設定、產生的提示詞、離線報告與 `NOTION_TOKEN` 均放在儲存庫之外。本儲存庫內的截圖、動圖、範例設定與示範資料皆為合成範例。
-
-## 文件索引
-
-| 文件 | 內容 |
-| --- | --- |
-| [docs/NOTION_SETUP.md](docs/NOTION_SETUP.md)（簡體中文） | Notion 資料來源準備、本機設定、同步預演與 Windows 靜默排程設定 |
-| [docs/NOTION_WORKFLOW.md](docs/NOTION_WORKFLOW.md)（簡體中文） | ChatGPT / Notion MCP 工作流模板、寫入邊界與驗收清單 |
-| [widget/README.md](widget/README.md)（英文） | 獨立 PWA 應用的本機預覽、環境變數、Cloudflare Workers / Vercel 部署與主畫面安裝 |
-| [docs/ELASTIC_PLANNING_CONTRACT.md](docs/ELASTIC_PLANNING_CONTRACT.md)（簡體中文） | 彈性計畫 v1 清單、休息日／半日休語意、重點回執驗證與同步契約 |
-| [docs/AGENT_INTAKE_SOP.md](docs/AGENT_INTAKE_SOP.md)（簡體中文） | 本機 AI 助手將日常文字回執去識別存檔、入庫並更新離線看板的操作指南 |
-| [docs/CONTRACTS.md](docs/CONTRACTS.md)（簡體中文／英文） | 命令信封、模組與紀錄協議、統計口徑、Notion 三表契約與擴充邊界 |
-
-[MIT License](LICENSE)
+**為什麼看板上找不到？** 先用 `python -m life_os activity list` 核對同一目錄裡的紀錄和發生日期。只有草稿或待匯入資料時，先完成提交或匯入。已存入資料庫就開啟新產生的 HTML，或核對網頁同步時間和顯示範圍。重跑 `setup` 不會更新已有的報表。

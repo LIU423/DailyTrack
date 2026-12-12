@@ -1,162 +1,218 @@
-# DailyTrack
+<div align="center">
+  <img src="./src/life_os/_notion_icon.png" alt="DailyTrack" width="64" height="64" />
+  <h1>DailyTrack · いつもどおりに日記を書けば、AI が自動で整理</h1>
+  <p><strong>Dot やいつもの AI アシスタントに日記を送ると、今日の活動を分類し、目標に合わせて明日やることを提案してくれます。</strong><br />リマインダーと同期を設定すると、翌朝アシスタントから届く提案をダッシュボードでも確認できます。</p>
+  <p><a href="./README.md">English</a> · <a href="./README.zh-CN.md">简体中文</a> · <a href="./README.zh-TW.md">繁體中文</a> · <strong>日本語</strong></p>
+  <p>
+    <a href="#手動インストール"><img src="https://img.shields.io/badge/Python-3.12-1b4332?style=flat-square" alt="Python 3.12" height="20" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat-square" alt="MIT License" height="20" /></a>
+  </p>
+</div>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-2d5a3c?style=flat-square)](LICENSE)
-![Python 3.12](https://img.shields.io/badge/Python-3.12-3776ab?style=flat-square&logo=python&logoColor=white)
-![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?style=flat-square&logo=node.js&logoColor=white)
-![Storage: Local-first SQLite](https://img.shields.io/badge/Storage-Local--first%20SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
-![PWA: Zero-dep · 4 Locales](https://img.shields.io/badge/PWA-Zero--dep%20%C2%B7%204%20Locales-2d5a3c?style=flat-square)
+<p align="center"><a href="#まず一件試す">最初に送るメッセージ</a> · <a href="#機能の詳細">機能の詳細</a> · <a href="#手動インストール">手動インストール</a> · <a href="#web-ダッシュボードのデモ">Web ダッシュボードのデモ</a></p>
 
-[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | **日本語**
+<p align="center">
+  <a href="./docs/images/demo-desktop-ja.gif"><img src="./docs/images/demo-desktop-ja.gif" width="800" alt="パソコンで見る推移、活動マトリクス、日ごとの明細" /></a>
+  <br />
+  <sub>架空のデータで見る Web ダッシュボード。毎日の提案、活動の記録、最近の推移を表示します。</sub>
+</p>
 
-DailyTrack は、普段どおりの言葉で書ける日記です。今日あったことを AI アシスタントに話すと、残したい記録を整理し、明日にできそうなことを提案してくれます。最近の目標や気分、体力、天気など、考慮してほしいことも伝えられます。
+## まず一件試す
 
-## クイックスタート
-
-以下を **Dot** や、普段使っている **Codex、Claude Code、Antigravity** に送ってください。自分に合うシンプルな使い方から始められます。
+**Dot や普段使っている AI アシスタント**に、次の架空の日記を送ってみましょう。
 
 ```text
-DailyTrack を使い始めたいです。まず https://github.com/LIU423/DailyTrack を確認し、短い日記を一つ記録して、明日の提案を一つ受け取るところまで案内してください。何を記録したいか、提案に何を考慮してほしいかを聞いてください。まずは例を一つ試し、追加の連携は必要に応じて設定してください。ローカルで操作できるなら設定も手伝ってください。アカウントを接続したり私のデータを同期したりする前には確認してください。
+https://github.com/LIU423/DailyTrack の最新の日本語 README に沿って使い方を教えて。
+架空の日記です。「ようやく応募書類がそろった。友人に履歴書を見てもらってから応募する予定。
+夕飯のあと散歩で 7,000 歩ちょっと歩いた。」
+分類、活動、進み具合に分けた下書きを見せてから、明日やることを一つ提案して。
+端末を操作できるなら、私の同意を得てから「手動インストール」の一時フォルダーを使う例で、
+散歩だけを登録して walk.html を開いてください。操作できなければ手順を教えてください。
+実際にどこまで進んだかも教えてください。アカウントの連携や普段のデータベースの利用は不要です。
 ```
 
-チャットだけのアシスタントでも手順を案内できます。インストールはローカルのターミナルを使えるアシスタントに頼むか、下の手動セットアップを参照してください。
+[自分で例を実行する](#手動インストール)こともできます。`walk.html` を開き、「近期记录与时间流」（最近の記録）で `Walking` と散歩のメモを探してください。ローカル HTML の画面は簡体字中国語です。
 
-<table>
-  <tr>
-    <td width="70%" valign="top">
-      <img src="docs/images/demo-desktop-ja.gif" alt="DailyTrack デスクトップ Web ダッシュボードのデモ（合成データ）" />
-      <br />
-      <sub>デスクトップ Web ビュー：概要、30日推移、マトリクス＆日次詳細、分析、弾性プラン（ライト／ダーク切替）</sub>
-    </td>
-    <td width="30%" valign="top">
-      <img src="docs/images/demo-mobile-ja.gif" alt="DailyTrack モバイル独立 PWA のデモ（合成データ）" />
-      <br />
-      <sub>モバイル独立 PWA：4 タブ下部ナビゲーション、コア成果物カード、テーマ切替</sub>
-    </td>
-  </tr>
-</table>
+## 機能の詳細
+
+### 1. いつもの日記を AI が項目ごとに整理する
+
+**火曜日の夜に書いた日記**
+
+> やっと応募書類がそろった。友人に履歴書を見てもらってから応募したいので、今日はここまで。夕飯のあと散歩に出たら、いつの間にか 7,000 歩ちょっと歩いていた。そういえば筋トレも 15 分やった。
+
+**AI が自動で整理した記録（下書き）**
+
+| 分類 | 活動 | 進み具合 |
+| --- | --- | --- |
+| 自己研鑽 → 就職活動 | 応募書類の準備 | 準備完了。友人の返事待ちで、応募はまだ |
+| 運動 → 散歩 | 7,000 歩ちょっと歩いた | 完了 |
+| 運動 → 筋トレ | 15 分トレーニングした | 完了 |
+
+書き始める前に入力欄を選ぶ必要はありません。アシスタントは既存の分類に沿って整理し、話に出なかった英語の練習は空欄にします。「7,000 歩ちょっと」は概数のまま残し、メモにある「15 分」は計測時間に加算しません。内容を確認して許可すると、ローカルで操作できるアシスタントが[記録ガイド](docs/AGENT_INTAKE_SOP.md)に沿って重複を確認し、活動を登録して新しいレポートを作れます。
+
+> 筋トレは月曜だった。月曜は英語で問題を一問、最後まで説明したよ。それも追加して。
+
+まず両日の記録を確認してもらいます。登録済みの筋トレは `activity.correct` で月曜に訂正し、英語の練習は未登録の場合だけ追加します。候補が複数あれば、どの記録かを先に確認します。後で「今、応募した」と伝えたら、火曜の書類準備は残し、応募は実際に送った日に記録します。
+
+### 2. 夜に明日の予定を相談し、朝にリマインダーを受け取る
+
+**火曜日の夜**、「今週は就職活動を優先したいけど、履歴書はまだ友人の返事待ち」と伝えます。アシスタントは日記をもとに、待っている間にも進められることを提案できます。
+
+> 明日は面接で話せるプロジェクトの経験を一つまとめましょう。解決した問題を一つ選び、何が難しかったか、どう対応したかを書いてみてください。履歴書の修正は返事が来てからにしましょう。
+
+**水曜日の朝**、設定した時刻にアシスタントからリマインダーが届きます。スマートフォンでダッシュボードを開くと、昨夜決めた重点と具体的な手順を確認できます。
+
+> おはようございます。今日はプロジェクトを一つ選んで、どんな問題をどう解決したかを書いてみましょう。
+
+定期実行に対応したアシスタントで朝と夜のタスクを設定し、[ワークフロー](docs/NOTION_WORKFLOW.md)に沿って提案の書き込みを許可してください。夜の記録を送信すると、アシスタントは重点一つと行動案 1〜5 件を Notion の Advice に保存できます。朝のアシスタントと Web ダッシュボードは日付で同じ提案を参照します。今日の有効な提案が明日の分に先に置き換わることはありません。提案を会話の中だけで使うこともできます。
+
+### 3. 予定も休みも自分の言葉で調整する
+
+> 明日の午後は休み。午前も 10 分しかないから、面接の準備は二文書くだけにして。朝も疲れていたら予定は空けておいて。
+
+ルールはいつでも変えられます。体力、気分、天気は自分で伝えるか、許可したツールでアシスタントに確認してもらいます。「返事を待つ → 履歴書を直す → 応募する」という順序や「英語の試験は当面保留」といった判断は手元の長期リストに残し、その日できる一歩だけを選びます。新しいチャットには引き続き使いたいルールやリストを共有してください。
+
+[日別の計画ファイル](docs/ELASTIC_PLANNING_CONTRACT.md)では、曜日ごとに作業日、終日休み、午前休、午後休を設定できます。初期設定は全日が作業日です。特定の日や期間の例外が優先されるので、今週だけ日曜の休みを土曜に移したり、三連休にしたりできます。`planning preview` で確認してから、承認した変更を `planning apply` で既存のファイルに反映します。
+
+### 4. 暮らしの変化に合わせて分類を育てる
+
+> 英語で説明する練習は、これから「自己研鑽 → 英語」に分けて記録して。問題演習とは別にして、過去の記録はそのままにしておいて。
+
+「自己研鑽」がモジュール、「英語」と「就職活動」がサブモジュール、「英語で一問説明した」が個々の活動です。親自身かその配下のどこかに一件でも完了した活動があれば、マトリクスの親の欄はその日「完了」と表示されます。応募したかどうかは就職活動の明細で確認してください。
+
+最初は大まかな分類だけで十分です。たとえば最近よく写真撮影の話が出ていれば、金曜の振り返りで、アシスタントが閲覧を許可された記録から撮影を独立した分類にするよう提案できます。分類を作るか、過去の記録も移すかは個別に決められます。
+
+アシスタントにローカルの操作権限とあなたの承認があれば、`module` コマンドで作成、名前の変更、移動、設定の変更もできます。活動を記録するモジュールごとに活動の種類を設定します。子は親の定義を継承しません。既存の分類には有効な設定に沿って記録できます。[コマンドと使用例](docs/CONTRACTS.md#m2-module-commands-and-queries) · [設定例](examples/module-config.synthetic.json)
+
+### 5. 金曜日は日記をそのまま週の振り返りに使う
+
+朝のタスクに[金曜の振り返りテンプレート](docs/NOTION_WORKFLOW.md)を追加します。金曜の朝に、前の金曜から木曜までの記録をもとに、成果、つまずいた点、来週の重点を整理できます。たとえば「木曜に返事が来たので、直して応募した」と追記した週の振り返りはこんな形です。
+
+> **今週の進展**　火曜に書類がそろい、木曜に修正して応募できた。
+>
+> **つまずいた点**　友人からの返事を待つ間、履歴書を仕上げられなかった。
+>
+> **来週試すこと**　書類の確認を頼むときに、面接で話す経験も一つ選んでおく。
+
+後から追加した記録は実際に活動した日に含めます。報告がない部分は不明のままにし、十分な記録がなければ完了率の表示は省きます。
+
+### 6. 一日の明細から一か月の変化まで見る
+
+**ローカル HTML** では直近 7 日間または 30 日間のレポートを確認できます。「活动节律」（直近 7 日間の活動マトリクス）で月曜を選ぶと筋トレと英語の練習、火曜を選ぶと散歩と書類の準備が表示されます。日付の絞り込みを解除して「就職活動」を選べば、実際に応募した日も分かります。[7 日間の表示例](docs/images/dashboard-rhythm.png)
+
+**Web ダッシュボード** の「マトリクス」は 7 日、14 日、30 日で切り替えられます。「分析」で英語だけを選ぶと、直近の一か月で何曜日に練習することが多かったかを確認できます。直近 7 日間と 30 日間を比べて、練習時間を変えるかどうか考えてみましょう。
+
+### 7. 休みと今日の重点を区別する
+
+終日休みは元の重点が非表示になります。散歩は自由に記録でき、翌日に予定が自動で繰り越されることもありません。作業日も半休の日も重点は一つまでです。
+
+- **モジュールの予定**　曜日ごとの予定を設定すると、マトリクスでは予定のない日、予定があって報告待ちの日、実施しなかったと明確に伝えた日を区別できます。
+- **今日の重点**　日別の計画を Web 版に連携して同期すると、意図的に空けた日は「未設定」、報告が不十分なら「不明」、やらなかったと明確に確認できた場合だけ「未実施」です。
+- **チェックマーク**　「経験を一つまとめる」から「二文書く」に変更したら、確認した完了報告をその日の新しい重点にひも付けてもらいます。承認された集計範囲内で登録して同期すると、Web 版のカードが強調されてチェックが付きます。別の就職活動、変更前の報告、取り込み待ちの行では完了になりません。
+
+### 8. スマートフォンで進み具合を確認し、記録は手元に残す
+
+活動はローカルの SQLite に保存されます。生成した HTML はオフラインで読め、バックアップもエクスポートできます。外出先から見るには、[導入ガイド](widget/README.md)に沿って読み取り専用の Web ダッシュボードを設定し、スマートフォンのホーム画面に追加します。
+
+パソコンがオフラインでも、Notion の Inbox に最近書き込まれた活動を Web 版で確認できます。取り込み待ちの項目には印が付きます。パソコンの同期後に取り込み状況を確認してください。同期するモジュール、表示名、除外する分類を自分で選べます。オンラインのアシスタントや Notion に渡す内容は端末の外に出ます。
+
+<p align="center">
+  <a href="./docs/images/demo-mobile-ja.gif"><img src="./docs/images/demo-mobile-ja.gif" width="252" alt="スマートフォンで見る今日の概要と重点カード" /></a>
+  <br />
+  <sub>スマートフォンの表示例（架空のデータ）</sub>
+</p>
+
+## 手動インストール
+
+リポジトリのルートで作業します。ソースがまだ手元にない場合は、ダウンロードして展開するか Git で取得します。
+
+```sh
+git clone https://github.com/LIU423/DailyTrack.git
+cd DailyTrack
+```
+
+独立した **Python 3.12** 環境を有効にしてからインストールします。Conda を使う場合は `conda env create -f environment.yml`、`conda activate dailytrack` の順に実行します。ローカルのレポートだけなら Node.js も Notion も不要です。
+
+```sh
+python -m pip install -e .
+```
 
 <details>
-<summary>純ローカルのオフライン HTML レポート画面を見る（Node.js・クラウド不要）</summary>
+<summary>架空の散歩を一件記録して walk.html を作る</summary>
 
-![DailyTrack ローカルオフライン HTML レポート デスクトップ表示（合成データ）](docs/images/dashboard-desktop.png)
+リポジトリのルートで `python` を実行し、次のコード全体を Python の対話画面に貼り付けます。実行するたびに、この例専用の一時フォルダーを作ります。最後に表示されたパスを開き、`Walking` の下に `Walked over 7,000 steps` があることを確認します。`exit()` で端末に戻ります。
 
-<table>
-  <tr>
-    <td width="66%" valign="top">
-      <img src="docs/images/dashboard-rhythm.png" alt="ローカルオフライン HTML レポートの直近7日活動リズムとモジュール一覧（合成データ）" />
-      <br />
-      <sub>単一ファイル HTML レポート：7/30日切替、時間グラフ／活動リズムマトリクス、サブツリー絞り込み</sub>
-    </td>
-    <td width="34%" valign="top">
-      <img src="docs/images/dashboard-mobile.png" alt="ローカルオフライン HTML レポートのモバイル表示（合成データ）" />
-      <br />
-      <sub>狭幅・モバイル向けオフライン表示（外部ネットワーク通信ゼロ）</sub>
-    </td>
-  </tr>
-</table>
+```python
+import json, os, subprocess, sys, tempfile
+from datetime import datetime
+from pathlib import Path
+from uuid import uuid4
+
+folder = Path(tempfile.mkdtemp(prefix="dailytrack-demo-"))
+env = dict(os.environ, LIFE_OS_DATA_DIR=str(folder), LIFE_OS_TIMEZONE="Asia/Shanghai")
+def run(*args, data=None):
+    cmd = [sys.executable, "-X", "utf8", "-m", "life_os", "--json", *args]
+    return json.loads(subprocess.check_output(cmd, env=env, input=data))["result"]
+
+setup = run("setup")
+mid = run("module", "create", "Walking")["id"]
+config = "examples/module-config.synthetic.json"
+event = json.loads(Path(config).read_text(encoding="utf-8"))["event_types"][0]
+revision = run("module", "configure", mid, config)["revision"]
+now = datetime.now().astimezone().isoformat()
+entry = {
+    "schema_version": 1, "command_id": str(uuid4()), "command_type": "activity.record",
+    "issued_at": now, "provenance": {"channel": "manual", "client_id": "demo", "actor": "demo"},
+    "payload": {"module_id": mid, "event_type_id": event["id"], "definition_revision": revision,
+                "occurred_at": now, "completion_status": "complete", "evidence_status": "unknown",
+                "fields": {"note": "Walked over 7,000 steps"}}
+}
+saved = run("submit", "-", data=json.dumps(entry).encode())
+report = run("report", "html", str(folder / "walk.html"))
+print(folder / "walk.html")
+```
 
 </details>
 
-## 1日の流れ
+### 自分の日記を始める
 
-夜に、普段話すように数行書きます。たとえば：
-
-> 今日は 25 分散歩して、ポートフォリオは半分まで進んだ。明日は雨らしいし、少し疲れているから、できそうなことを一つ提案して。
-
-アシスタントが記録する内容を示すので、確認してから送信します。保存した記録はダッシュボードで振り返れます。提案機能を使う場合も、明日の提案と今日の記録は別です。重点は一つだけでもよく、予定の変更や休息も自由です。予定を入れなかった日や休息日は未達成になりません。
-
-### 何を記録するか
-
-**モジュール**は「運動」のような記録の分類です。**サブモジュール**は「散歩」や「筋力トレーニング」のような任意の内訳で、**アクティビティ**は「25 分歩いた」のような実際の出来事です。最初は少数の大きな分類だけで十分です。細分化したくなったら、アシスタントに相談できます。[モジュール昇格](docs/NOTION_SETUP.md)を有効にすれば、確認したサブモジュールの作成も設定済みの手順で支援できます。同期ルートの追加や過去のデータの移動は自動では行いません。
-
-ローカルだけでも使えます。必要になったら Notion 連携とモバイルダッシュボードを追加できます。下のセットアップ手順では両方を紹介します。
-
-<details>
-<summary>データの流れ</summary>
-
-```mermaid
-flowchart LR
-    B["ChatGPT / Notion MCP\n（自然言語チェックイン・提案）"] -->|"Inbox / Advice へ一時保存"| C["ヘッドレス Notion 中継層\n(Inbox / Modules / Summary / Advice / Widget State)"]
-    C -->|"定期ローカル notion sync\n（検証・重複排除して保存）"| D["ローカル SQLite\n（唯一の正本）"]
-    D -->|"許可リストで匿名化投影\n+ 30日状態スナップショット"| C
-    C -->|"読み取り専用データ取得"| F["スマホ＆デスクトップ独立 PWA\n(Cloudflare Workers / Vercel)"]
-    A["CLI / ローカル AI アシスタント\n（ローカル直接入力）"] -->|"submit"| D
-    D -->|"report html"| E["単一ファイル HTML レポート"]
+```sh
+python -m life_os setup
 ```
 
-</details>
+初回は `~/.personal-life-os` に `life-os.sqlite3` と `dailytrack.html` が作られます。新しいデータベースに既定のモジュールはありません。「運動 → 散歩」など、最初に記録したい分類をアシスタントに伝えましょう。自分で `module create` と `module configure` を使って分類を設定し、[コマンド形式](docs/CONTRACTS.md#m3-records-and-corrections)に沿って `submit` で活動を登録することもできます。
 
-## 合成デモを試す
+- **保存先と日付。** 保存先を指定する場合は、同じ端末ですべてのコマンドに `LIFE_OS_DATA_DIR` を設定し、リポジトリ外のフォルダーを指定します。`setup --data-dir` はその実行にだけ適用されます。レポートの既定のタイムゾーンは `Asia/Shanghai` です。`LIFE_OS_TIMEZONE` で変更できます。
+- **保存と引っ越し。** HTML は明細を含む静的なレポートです。`python -m life_os report html ../review-01.html` で毎回別のファイル名を指定します。レポートやデータベースは Git に入れないでください。移行や初期化の前に `exchange export` でバックアップし、計画と同期設定も別に保存します。完全な復元には新しいフォルダーで空のデータベースを初期化し、`exchange import` に `--dry-run` を付けて事前確認します。復元を確認するまで元のフォルダーは残します。[バックアップと復元](docs/CONTRACTS.md#m6-local-snapshot-exchange-format-1)
 
-構築前に画面と操作感を試したい場合は **Node.js 22+** のみで動かせます。Python の導入や Notion アカウント・トークンは不要で、個人のデータベースには一切接続しません：
+## Web ダッシュボードのデモ
+
+画面だけ試すには、ソースのルートで **Node.js 22 以上**を使って次のコマンドを実行します。Python やアカウントは不要です。
 
 ```sh
 node widget/dev.js --demo
 ```
 
-[ローカルデモボード](http://127.0.0.1:8787/?lang=ja) を開くと、「概要 / マトリクス / 分析 / 履歴」の 4 ビュー、ライト／ダーク切替、4 言語 UI（`zh-CN`, `zh-TW`, `en`, `ja`）を確認できます。セルフホストの SIL OFL フォントを使う場合は初回のみ `node widget/scripts/prepare-fonts.mjs` を実行してください。（※ UI 自体は 4 言語対応ですが、`widget/core.js` に同梱されたサンプル項目名は簡体字中国語です。上部の日本語 GIF では確認用にサンプル項目も日本語化しています。）
+[重点を達成した日](http://127.0.0.1:8787/?m12=revised_focus_complete&lang=ja)か[終日休みの日](http://127.0.0.1:8787/?m12=range_rest_hides_prior_plan&lang=ja)を開き、「概要」から「マトリクス」に切り替えます。デモは簡体字中国語の項目を含む別の架空データを使います。`walk.html` の記録は表示されません。利用中のアプリにブラウザーのサイドバーがあれば、そこでも開けます。`Ctrl+C` で終了します。
 
-弾性プランの表示は、以下の 2 つの合成シナリオを開いて「概要」と「マトリクス」を切り替えて確認できます：
+## 複数の端末で見るための Notion 連携
 
-- [本日のコア成果物を完了](http://127.0.0.1:8787/?m12=revised_focus_complete&lang=ja)
-- [終日休息](http://127.0.0.1:8787/?m12=range_rest_hides_prior_plan&lang=ja)（休息日は失敗にならず、自発的に記録した活動も引き続き確認可能）
+1. [設定ガイド](docs/NOTION_SETUP.md)に沿って非公開の Inbox、Modules、Daily Summary を用意し、`python -m life_os setup --notion` を実行します。ローカル設定と読み取り専用のプロンプトが作られ、既定では同期は無効です。トークンを設定して `live_enabled` を有効にし、テストデータで取り込みをプレビューしてから、[アシスタントの手順](docs/NOTION_WORKFLOW.md)に沿って書き込みを許可します。
+2. アシスタントは承認済みの分類に従い、機密情報を除いた活動を **Inbox** に仮置きします。ローカルの `notion pull` または `notion sync` で取り込んだ後、行の「已入库」（取り込み済み）とコマンド ID を確認します。日記の全文や行のタイトルはローカルのメモにコピーされません。取り込んだ活動の訂正はローカルで行います。
+3. `notion sync` は承認済みの集計も送信します。[導入ガイド](widget/README.md)に沿って Widget State と読み取り専用の PWA を設定し、同期後の状態を確認します。重点カードには `planning_manifest` が必要です。Inbox から重点の完了を報告するには、スキーマを更新し、計画のプレビューにある重点の参照情報を記入します。文章での提案には任意で Advice を連携できます。取り込み待ちの行が先に表示されることもあるので、更新は実際の画面で確認してください。手動同期の確認後は、設定ガイドの Windows タスクスケジューラも利用できます。
 
-## 手動でゼロから構築する
+<details>
+<summary>Inbox 経由で分類を追加する、過去の記録を移す</summary>
 
-自分の手で順番にセットアップしたい場合は、次の 4 ステップに沿って進めます。**ステップ 1 を終えるだけでローカル記録とオフラインボードが使えるようになり**、ステップ 2〜4 で ChatGPT 入力・自動同期・スマホ PWA を順につなげます。
+初期設定では既存の対応付けに沿った記録のみ可能です。モジュールやサブモジュールを追加するには、Inbox の更新を許可し、`notion upgrade-inbox` を実行した上で別途 `inbox.auto_promote` を有効にし、アシスタントのプロンプトを再生成します。名前、親、新しいルートを確認し、承認済みの `module.promote` を取り込むと、モジュールの作成、活動の種類の設定、ルートの登録が行われます。新規作成だけなら `migrate_source_ids` は空にします。移行には別途確認と事前のバックアップが必要です。指定した活動の ID が変わり、元の改訂履歴は削除されます。[詳細条件](docs/CONTRACTS.md#可选模块提升与历史回填)
 
-| 利用スタイル | 必要な環境 | 記録方法 | 確認方法 | データの外部送信 |
-| --- | --- | --- | --- | --- |
-| **フルワークフロー（ステップ 1〜4）** | Python 3.12 + 個人 Notion + ChatGPT + Cloudflare Workers / Vercel | ChatGPT で自然言語提出 → Notion Inbox → ローカル `notion sync` | スマホ＆デスクトップ独立 PWA + ローカル HTML | 許可済み匿名化項目と任意 `Advice` のみ |
-| **ローカル + 弾性プラン** | Python 3.12 | v1 JSON マニフェスト + 確認済み活動実績 | `planning preview`（Notion／PWA 同期も可） | 既定ではなし |
-| **完全ローカル（ステップ 1 のみ）** | Python 3.12 | CLI またはローカル AI アシスタント | 単一ファイル HTML / 端末集計 | なし（完全オフライン） |
+</details>
 
-### 1. インストールしてローカルボードを開く
+## よくある質問
 
-公式リポジトリ `LIU423/DailyTrack` をクローンし、**Python 3.12**（`>=3.12, <3.13`）の隔離環境を作成・有効化します（Conda なら `conda env create -f environment.yml && conda activate dailytrack`、または通常の `venv`）。その後、リポジトリのルートで次を実行します：
+**Notion は必須ですか？** いいえ。ローカルのコマンドと HTML だけで利用できます。オンラインのアシスタントや Notion に渡す内容は端末の外に出るので、先に機密情報を除いてください。
 
-```sh
-python -m pip install -e .
-python -m life_os setup
-```
+**チャットだけでも使えますか？** 記録の下書きと明日の相談ができます。ローカルに保存するには、自分か権限のあるアシスタントがコマンドを実行します。
 
-端末に表示された `dailytrack.html` をブラウザで開けばローカルボードが表示されます。SQLite データベース（`life-os.sqlite3`）とレポートは既定でリポジトリ外の `~/.personal-life-os` に保存されます（`--data-dir <ディレクトリ>`・`--timezone <IANAタイムゾーン>` で変更可能、リポジトリ内は拒否されます）。
-
-> 完全ローカルだけで使いたい場合はここで完了です。[日常回執取り込みガイド](docs/AGENT_INTAKE_SOP.md)（簡体字中国語）に沿ってローカル AI に記録を任せるか、CLI を直接使えます（`life-os module`、`life-os submit`、`life-os analytics report`、`life-os report html`、仕様は [docs/CONTRACTS.md](docs/CONTRACTS.md)）。
-
-### 2. ChatGPT と Notion を接続する
-
-ガイドに従って個人の Notion ワークスペースに `Inbox`・`Modules`・`Daily Summary` の 3 テーブルを作成・権限付与したあと、ウィザードでローカル設定（既定で自動同期オフ・トークン入力なし）と読み取り専用テンプレートを生成します：
-
-```sh
-python -m life_os setup --notion
-```
-
-生成したプロジェクト入口と夜の振り返りテンプレートを ChatGPT に設定し、本番データを書き込む前に読み取り専用の同期プレビューを 1 回試しておきます。[Notion 設定ガイド](docs/NOTION_SETUP.md)（簡体字中国語） · [ChatGPT ワークフロー](docs/NOTION_WORKFLOW.md)（簡体字中国語）
-
-### 3. テストデータで1回通してから定期同期をオンにする
-
-自動化を有効にする前に、隔離テストデータで一連の流れを確認します：テスト振り返りを 1 件送信 → Notion `Inbox` に入ることを確認 → 手動同期でローカル SQLite に取り込まれることを確認 → もう一度同期しても重複しないことを確認。問題なければ PC の定期同期を設定します。[同期と定期タスク](docs/NOTION_SETUP.md)（簡体字中国語）
-
-### 4. スマホで本日の重点と履歴を見る
-
-契約に沿って日次プランマニフェスト（まずは `python -m life_os --json planning preview --plan examples/elastic-planning.synthetic.json --date 2025-07-03 --as-of 2025-07-03T19:00:00+08:00` で合成プレビューを試せます）、Notion `Advice`、`Widget State` を用意し、依存ゼロの読み取り専用 PWA（`widget/`）を Cloudflare Workers または Vercel にデプロイします。スマホのブラウザでワンタイム解除リンクを 1 度開いてホーム画面に追加し（`HttpOnly; Secure` Cookie を設定して `/` へ自動リダイレクトするためキーは URL バーに残りません）、テストデータで本日の重点・休息予定・活動記録が表示されることを確認します。[弾性プラン設定](docs/ELASTIC_PLANNING_CONTRACT.md)（簡体字中国語） · [PWA デプロイと導入](widget/README.md)（英語）
-
-## バックアップとプライバシー境界
-
-- **ローカル SQLite が唯一の正本**：オフライン環境や Notion 停止時、PWA 未導入時でも記録・集計・オフライン HTML 生成は動作します。SHA-256 検証付きの単一 UTF-8 JSONL バックアップは `life-os exchange export <パス>.jsonl`、復元前チェックは `life-os exchange import <パス>.jsonl --dry-run` で行えます（取り込みデータの SQL や設定は実行しません）。
-- **クラウド送信の許可リスト**：Notion / PWA 同期を有効にしても、外部に出るのは許可したモジュールの表示別名・状態・7/30日集計・匿名化 30日状態コード・短いコア成果物ラベルに限られます。自由記述メモ・元の活動タイトル・機密ブランチや履歴・ローカルモジュール UUID・SQLite 本体ファイルは既定で送信されません。任意の ChatGPT `Advice` も表示層のみで扱い、SQLite には書き戻しません。
-- **リポジトリの衛生管理**：個人データベース、バックアップ、ローカル設定、生成プロンプト、オフラインレポート、`NOTION_TOKEN` はすべてリポジトリ外に保管してください。本リポジトリ内のスクリーンショット・GIF・サンプル設定・デモデータはすべて合成データです。
-
-## ドキュメント一覧
-
-| ドキュメント | 内容 |
-| --- | --- |
-| [docs/NOTION_SETUP.md](docs/NOTION_SETUP.md)（簡体字中国語） | Notion データソース準備、ローカル設定、同期プレビュー、Windows サイレント定期同期 |
-| [docs/NOTION_WORKFLOW.md](docs/NOTION_WORKFLOW.md)（簡体字中国語） | ChatGPT / Notion MCP ワークフローテンプレート、書き込み境界、受入チェックリスト |
-| [widget/README.md](widget/README.md)（英語） | 独立 PWA のローカルプレビュー、環境変数、Cloudflare Workers / Vercel デプロイ、導入手順 |
-| [docs/ELASTIC_PLANNING_CONTRACT.md](docs/ELASTIC_PLANNING_CONTRACT.md)（簡体字中国語） | 弾性プラン v1 マニフェスト、休息／半日休の意味論、コア実績検証、同期契約 |
-| [docs/AGENT_INTAKE_SOP.md](docs/AGENT_INTAKE_SOP.md)（簡体字中国語） | ローカル AI アシスタントが日々の振り返りをマスキング保存・取り込み・HTML 更新する手順 |
-| [docs/CONTRACTS.md](docs/CONTRACTS.md)（中国語／英語） | コマンドエンベロープ、モジュール／レコード仕様、集計定義、Notion 3テーブル契約、拡張ルール |
-
-[MIT License](LICENSE)
+**記録が見つからないのはなぜですか？** 同じ保存先で `python -m life_os activity list` を実行し、記録と活動日を確認します。下書きや取り込み待ちなら先に登録や取り込みを済ませます。登録済みなら新しい HTML を開くか、Web 版の同期時刻と表示範囲を確認します。`setup` を再実行しても既存のレポートは更新されません。

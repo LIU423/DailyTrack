@@ -1,162 +1,216 @@
-# DailyTrack
+<div align="center">
+  <img src="./src/life_os/_notion_icon.png" alt="DailyTrack" width="64" height="64" />
+  <h1>DailyTrack · 照常写日记，AI 自动帮你整理</h1>
+  <p><strong>把日记发给 Dot 或常用的 AI 助手。它会按你的分类整理今天的记录，再结合你的目标建议明天做什么。</strong><br />设置好提醒和同步后，第二天早上，助手会提醒你昨晚定下的重点，手机看板上也能看到。</p>
+  <p><a href="./README.md">English</a> · <strong>简体中文</strong> · <a href="./README.zh-TW.md">繁體中文</a> · <a href="./README.ja.md">日本語</a></p>
+  <p>
+    <a href="#手动安装"><img src="https://img.shields.io/badge/Python-3.12-1b4332?style=flat-square" alt="Python 3.12" height="20" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=flat-square" alt="MIT License" height="20" /></a>
+  </p>
+</div>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-2d5a3c?style=flat-square)](LICENSE)
-![Python 3.12](https://img.shields.io/badge/Python-3.12-3776ab?style=flat-square&logo=python&logoColor=white)
-![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?style=flat-square&logo=node.js&logoColor=white)
-![Storage: Local-first SQLite](https://img.shields.io/badge/Storage-Local--first%20SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
-![PWA: Zero-dep · 4 Locales](https://img.shields.io/badge/PWA-Zero--dep%20%C2%B7%204%20Locales-2d5a3c?style=flat-square)
+<p align="center"><a href="#先试一条记录">发给助手的第一句话</a> · <a href="#详细功能">详细功能</a> · <a href="#手动安装">手动安装</a> · <a href="#网页看板演示">网页看板演示</a></p>
 
-[English](README.md) | **简体中文** | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
+<p align="center">
+  <a href="./docs/images/demo-desktop-zh-cn.gif"><img src="./docs/images/demo-desktop-zh-cn.gif" width="800" alt="桌面端查看近期走势、活动矩阵和每日明细" /></a>
+  <br />
+  <sub>网页看板演示 · 用虚构数据查看每日建议、活动记录和近期变化</sub>
+</p>
 
-DailyTrack 让你像平时一样写日记。跟 AI 助手说说今天做了什么，它帮你整理想留下的记录，再给你一个明天可以做的建议。你可以让它参考最近的目标、当天的精力、心情，甚至天气。
+## 先试一条记录
 
-## 快速开始
-
-把下面这段发给 **Dot**，或者你常用的 **Codex、Claude Code、Antigravity**。让助手按你的需求带你起步。
+把下面这段发给 **Dot 或你常用的 AI 助手**，先用一小段虚构日记试试。
 
 ```text
-我想开始用 DailyTrack。请先看 https://github.com/LIU423/DailyTrack ，带我用最简单的方式写一条日常记录，并拿到一条明天的建议。问我想记录什么、给建议时要考虑什么。先用一条例子走一遍，再按需加其他功能。如果你能操作本机，可以帮我搭好；连接账号或同步我的数据前先问我。
+请按 https://github.com/LIU423/DailyTrack 的当前简体中文 README 带我试用。
+这是我的模拟日记。「今天终于备齐了申请材料，等朋友看完简历再投。晚饭后散步走了七千多步。」
+请按类别、活动和进展整理成记录，给我看草稿，再建议明天先做什么。
+如果能用本机终端，征得我同意后，按「手动安装」的临时示例只写入散步这一条，打开 walk.html。
+否则给我操作步骤。请说明实际完成了哪一步。不要连接账号或使用我的日常数据库。
 ```
 
-只能聊天的助手也能带你走一遍。安装可以交给能用本机终端的助手，或看下方的手动搭建。
+你也可以[手动运行示例](#手动安装)。打开 `walk.html`，在「近期记录与时间流」里找到 `Walking` 和散步备注。
 
-<table>
-  <tr>
-    <td width="70%" valign="top">
-      <img src="docs/images/demo-desktop-zh-cn.gif" alt="DailyTrack 桌面端网页看板演示（合成示例数据）" />
-      <br />
-      <sub>桌面端网页视图：概览、30 日走势、矩阵与日详情、洞察，以及弹性计划重点/休息日与深浅色切换</sub>
-    </td>
-    <td width="30%" valign="top">
-      <img src="docs/images/demo-mobile-zh-cn.gif" alt="DailyTrack 手机端独立 PWA 演示（合成示例数据）" />
-      <br />
-      <sub>手机端独立 PWA：四栏底部导航、当日重点卡片与深浅色切换</sub>
-    </td>
-  </tr>
-</table>
+## 详细功能
+
+### 1. 照常写日记，AI 自动整理成结构化记录
+
+**你在周二晚上写下的日记**
+
+> 今天总算把申请材料凑齐了。想等朋友看完简历再投，晚上就没继续折腾。吃完饭出去走了走，一看居然有七千多步。对了，还做了十五分钟力量训练。
+
+**AI 自动整理的记录（草稿）**
+
+| 分类 | 活动 | 进展 |
+| --- | --- | --- |
+| 个人发展 → 求职 | 准备申请材料 | 已备齐，等朋友反馈，尚未投递 |
+| 运动 → 散步 | 走了七千多步 | 已完成 |
+| 运动 → 力量训练 | 训练 15 分钟 | 已完成 |
+
+写的时候不用想该填哪一栏。助手按已有分类整理，没提到的英语练习就留空。「七千多步」保留原话，备注里的 15 分钟也不会算作计时记录。你确认后，有本机权限的助手可以按[记录指南](docs/AGENT_INTAKE_SOP.md)查重、提交并生成新报告。
+
+> 训练其实是周一的。周一还用英语讲完了一道题，帮我补上。
+
+请助手先核对这两天的记录。已经入库的训练用 `activity.correct` 改回周一，英语口述查不到才补记。有多条可能匹配时先问清楚。后来你说「刚投了」，再按实际投递日记下这一步，保留周二准备材料的进展。
+
+### 2. 晚上商量明天做什么，早上收到提醒
+
+**周二晚上**，你说「这周求职优先，但简历还在等反馈」。助手可以从日记里找出一件现在就能做的事。
+
+> 明天先准备一个面试能用的项目事例。挑一个你解决过的问题，写下当时的困难和你的做法。简历等朋友回复再改。
+
+**周三早上**，手机看板上能看到昨晚定下的重点和行动步骤。助手按你设定的时间发来提醒。
+
+> 早上好！今天先挑一个项目，写下你解决了什么问题、怎么解决的。
+
+这需要在支持定时任务的助手里设置早晚提醒，并按[助手工作流](docs/NOTION_WORKFLOW.md)授权发布建议。晚间提交后，助手可以把一个重点和 1–5 条行动写入 Notion 的 Advice。晨间助手和网页看板都按日期读取，明天的建议不会提前替换今天的有效建议。只想在聊天里讨论，也可以不发布。
+
+### 3. 用自己的话调整计划和休息日
+
+> 明天下午休息，上午只有十分钟。把项目事例缩成两句话。要是起床还很累，就留空。
+
+你可以随时改规则。精力、心情和天气由你提供，或由助手通过获准的工具查询。长期清单可以另存「等反馈 → 改简历 → 投递」和「暂缓英语考试」，当天只选能推进的一步。换对话时，记得带上仍适用的规则和清单。
+
+想把安排留在[日计划文件](docs/ELASTIC_PLANNING_CONTRACT.md)里，可以按星期几设置工作、全天休息、上午休息或下午休息。默认每天都是工作日。单日或连续日期的例外可以覆盖每周安排，例如把本周日的休息换到周六，或连休三天。用 `planning preview` 预览，确认后用 `planning apply` 更新已有文件。
+
+### 4. 分类跟着生活一起变
+
+> 以后把英语口述单独记在「个人发展 → 英语」下面，不用再归到刷题。先别动以前的记录。
+
+「个人发展」是模块，「英语」和「求职」是子模块，「用英语讲完一道题」是一条活动。矩阵里，只要「个人发展」或它下面任一分类当天有一条完成记录，父模块那一格就会显示完成。要知道申请有没有投，仍要看求职明细。
+
+一开始只设几个大类就够了。如果最近常在日记里提到摄影，周五复盘时助手可以根据获准查看的近期记录，建议把摄影单列。新建分类和迁移旧记录分别由你决定。
+
+经你确认，有本机权限的助手可以用 `module` 命令新建、改名、移动模块或修改配置。每个用来记活动的模块都要单独配置活动类型，子模块不继承父级定义。已有类别可以直接按有效配置记录。[模块与命令示例](docs/CONTRACTS.md#m2-module-commands-and-queries) · [示例配置](examples/module-config.synthetic.json)
+
+### 5. 周五用已有日记复盘，不用再写一份周报
+
+把[周五复盘模板](docs/NOTION_WORKFLOW.md)附到晨间任务里。助手可以在周五早上回顾上周五到本周四的记录，梳理成果、卡点和下周重点。比如这周你后来补充了「周四收到反馈，改完就投了」，复盘就能串起这几天的进展。
+
+> **本周进展**　周二备齐材料，周四修改后投递。
+>
+> **主要卡点**　简历要等反馈才能定稿。
+>
+> **下周试试**　发出简历请人审阅时，顺手挑好一个面试事例。
+
+补记按实际发生日计入。没反馈的地方保留未知，记录不足时省略完成率。
+
+### 6. 从一天的明细看到一个月的变化
+
+**本地 HTML** 可以看近 7 天或 30 天的报告。打开「活动节律」里的七天矩阵，点周一看训练和英语口述，点周二看散步和材料准备。清除日期筛选，再选「求职」，就能找到实际投递的那天。[查看七天矩阵示例](docs/images/dashboard-rhythm.png)
+
+**网页看板** 的「矩阵」可切换 7、14、30 天。在「洞察」里单选英语，看看最近一个月通常在星期几练习，再对照近 7 天和近 30 天的表现，决定要不要换个练习时间。
+
+### 7. 休息照样能记录，完成今日重点才会亮起
+
+全天休息会隐藏原重点。想出去散步照样能记，明天也不会自动补课。工作日和只休半天的日子最多排一个重点。
+
+- **看模块排期。** 设置每周排期后，矩阵会区分没有安排、已排待反馈和明确没做。
+- **看今日重点。** 接入日计划并同步到网页看板后，明确留空是「未排」，证据不足是「未知」，确认没做才是「明确未做」。
+- **看完成标记。** 把「写完整事例」改成「写两句话」后，请助手把确认完成的记录关联到当天新版重点。这条活动在你允许同步的范围内，成功入库并同步后，网页重点卡才会高亮打勾。普通求职活动、旧版回执和待入库记录都不能代替它。
+
+### 8. 手机上看进展，长期记录留在自己手里
+
+活动保存在本机 SQLite，可以离线查看生成的 HTML，也可以导出备份。想在路上查看，按[部署指南](widget/README.md)设置只读网页看板，再添加到手机主屏幕。
+
+电脑暂时离线时，网页也能显示近期写进 Notion Inbox 的活动，并标记「待入库」。本机同步成功后再核对入库状态。你可以选择同步哪些模块、显示什么别名，以及排除哪些敏感分类。发给在线助手或写进 Notion 的内容会离开本机。
+
+<p align="center">
+  <a href="./docs/images/demo-mobile-zh-cn.gif"><img src="./docs/images/demo-mobile-zh-cn.gif" width="252" alt="手机端查看当天概览和重点卡" /></a>
+  <br />
+  <sub>手机看板演示 · 虚构数据</sub>
+</p>
+
+## 手动安装
+
+从仓库根目录开始。还没有源码就先下载解压，或用 Git 获取。
+
+```sh
+git clone https://github.com/LIU423/DailyTrack.git
+cd DailyTrack
+```
+
+激活独立的 **Python 3.12** 环境，再安装。使用 Conda 时可先运行 `conda env create -f environment.yml`，再运行 `conda activate dailytrack`。只用本地报告可以跳过 Node.js 和 Notion。
+
+```sh
+python -m pip install -e .
+```
 
 <details>
-<summary>查看纯本地离线 HTML 看板截图（无需 Node.js 或任何云服务）</summary>
+<summary>复制运行第一条模拟记录，生成 walk.html</summary>
 
-![DailyTrack 本地离线 HTML 看板桌面端（合成示例数据）](docs/images/dashboard-desktop.png)
+在仓库根目录运行 `python`，把下面整段粘进 Python 交互窗口。每次都会新建一个临时目录，只给示例命令使用。打开最后打印的路径，查看 `Walking` 下的 `Walked over 7,000 steps`。输入 `exit()` 返回终端。
 
-<table>
-  <tr>
-    <td width="66%" valign="top">
-      <img src="docs/images/dashboard-rhythm.png" alt="本地离线 HTML 看板最近 7 天活动节律矩阵与模块列表（合成数据）" />
-      <br />
-      <sub>单文件离线 HTML 看板：支持 7/30 日切换、时长柱状图 / 活动节律矩阵与子树筛选</sub>
-    </td>
-    <td width="34%" valign="top">
-      <img src="docs/images/dashboard-mobile.png" alt="本地离线 HTML 看板移动端窄屏视图（合成数据）" />
-      <br />
-      <sub>窄屏与移动端离线查看，零外部网络请求</sub>
-    </td>
-  </tr>
-</table>
+```python
+import json, os, subprocess, sys, tempfile
+from datetime import datetime
+from pathlib import Path
+from uuid import uuid4
+
+folder = Path(tempfile.mkdtemp(prefix="dailytrack-demo-"))
+env = dict(os.environ, LIFE_OS_DATA_DIR=str(folder), LIFE_OS_TIMEZONE="Asia/Shanghai")
+def run(*args, data=None):
+    cmd = [sys.executable, "-X", "utf8", "-m", "life_os", "--json", *args]
+    return json.loads(subprocess.check_output(cmd, env=env, input=data))["result"]
+
+setup = run("setup")
+mid = run("module", "create", "Walking")["id"]
+config = "examples/module-config.synthetic.json"
+event = json.loads(Path(config).read_text(encoding="utf-8"))["event_types"][0]
+revision = run("module", "configure", mid, config)["revision"]
+now = datetime.now().astimezone().isoformat()
+entry = {
+    "schema_version": 1, "command_id": str(uuid4()), "command_type": "activity.record",
+    "issued_at": now, "provenance": {"channel": "manual", "client_id": "demo", "actor": "demo"},
+    "payload": {"module_id": mid, "event_type_id": event["id"], "definition_revision": revision,
+                "occurred_at": now, "completion_status": "complete", "evidence_status": "unknown",
+                "fields": {"note": "Walked over 7,000 steps"}}
+}
+saved = run("submit", "-", data=json.dumps(entry).encode())
+report = run("report", "html", str(folder / "walk.html"))
+print(folder / "walk.html")
+```
 
 </details>
 
-## 一天怎么用
+### 开始记自己的日记
 
-晚上用平常说话的方式写几句，例如：
-
-> 今天走了 25 分钟，作品集页面写了一半。明天可能下雨，我也有点累，帮我挑一件能做的事。
-
-助手先让你看它准备记什么，确认后再提交。记录保存后可以在看板回看；如果启用了建议流程，明天的建议和今天的记录是分开的。你可以只排一件重点，也可以改计划或休息。没安排和休息都不算没完成。
-
-### 想记录哪些事
-
-**模块**是想长期记录的一类事，比如「运动」；**子模块**是可选的细分，比如「步行」或「力量训练」；**活动**是实际发生的事，比如「走了 25 分钟」。先用几个大类就够了，日后可以让助手帮你建议怎么拆。启用[模块晋升](docs/NOTION_SETUP.md)后，AI 也能按已配置的流程帮你创建确认过的子模块，不会擅自开同步路由或搬旧记录。
-
-可以只在本机使用；需要时再加 Notion 同步和手机看板。下方的搭建指南覆盖这两种用法。
-
-<details>
-<summary>数据怎么流转</summary>
-
-```mermaid
-flowchart LR
-    B["ChatGPT / Notion MCP\n（自然语言回执与建议）"] -->|"写入待入库 / 建议"| C["Notion 无头中转层\n(Inbox / Modules / Summary / Advice / Widget State)"]
-    C -->|"本机定时 notion sync\n（校验去重后落库）"| D["本地 SQLite\n（唯一事实来源）"]
-    D -->|"白名单脱敏投影\n+ 30 日状态快照"| C
-    C -->|"只读拉取脱敏数据"| F["手机与桌面独立 PWA\n(Cloudflare Workers / Vercel)"]
-    A["命令行 / 本地 AI 助手\n（纯本地直连入口）"] -->|"submit"| D
-    D -->|"report html"| E["单文件离线 HTML 看板"]
+```sh
+python -m life_os setup
 ```
 
-</details>
+首次运行会在 `~/.personal-life-os` 创建 `life-os.sqlite3` 和 `dailytrack.html`。新库没有预设模块，先告诉助手你想记的第一类事，例如「运动 → 散步」。也可以自己用 `module create` 和 `module configure` 建好分类，再按[命令格式](docs/CONTRACTS.md#m3-records-and-corrections)用 `submit` 提交活动。
 
-## 先试合成演示
+- **目录和日期。** 自选目录时，在同一终端给所有命令设置 `LIFE_OS_DATA_DIR`，指向仓库外的目录。`setup --data-dir` 只对当次生效。报告时区默认 `Asia/Shanghai`，可用 `LIFE_OS_TIMEZONE` 修改。
+- **保存与换机。** HTML 是含明细的静态快照。用 `python -m life_os report html ../review-01.html` 生成新文件，每次换文件名，勿将报告和数据库放进 Git。换机或重新开始前，用 `exchange export` 备份，另存计划和同步配置。完整恢复先在新目录初始化空库，再用 `exchange import` 加 `--dry-run` 预检。确认恢复前保留原目录。[备份与恢复](docs/CONTRACTS.md#m6-local-snapshot-exchange-format-1)
 
-想先点开看板看看效果再决定是否部署？只需 **Node.js 22+**，无需安装 Python、无需 Notion 账号或令牌，也不会连接任何个人数据库：
+## 网页看板演示
+
+只想看效果，在源码根目录用 **Node.js 22+** 运行以下命令，无需安装 Python 或连接账号。
 
 ```sh
 node widget/dev.js --demo
 ```
 
-打开 [本地演示看板](http://127.0.0.1:8787/) 即可浏览「概览 / 矩阵 / 洞察 / 日志」四个视图，并切换深浅色与四语（如需与线上一致的自托管字体，可先执行一次 `node widget/scripts/prepare-fonts.mjs`）。
+打开[重点已完成](http://127.0.0.1:8787/?m12=revised_focus_complete&lang=zh-CN)或[全天休息](http://127.0.0.1:8787/?m12=range_rest_hides_prior_plan&lang=zh-CN)，从「概览」切到「矩阵」。这里展示另一组虚构数据，读不到你的 `walk.html`。宿主若有浏览器侧栏，也可以在那里打开链接。按 `Ctrl+C` 停止演示。
 
-想看弹性计划在看板上的表现，可以直接打开两个合成场景，并在「概览」和「矩阵」之间切换：
+## 需要跨设备时再接入 Notion
 
-- [当日重点已完成](http://127.0.0.1:8787/?m12=revised_focus_complete)
-- [全天休息](http://127.0.0.1:8787/?m12=range_rest_hides_prior_plan)（全天休息不把当天算成失败，仍可查看主动记录）
+1. 按[配置指南](docs/NOTION_SETUP.md)准备私有的 Inbox、Modules 和 Daily Summary，运行 `python -m life_os setup --notion`。向导生成本地配置和只读提示词，默认关闭实际同步。按指南配置令牌、启用 `live_enabled`，先用测试数据预览导入结果，再按[助手工作流](docs/NOTION_WORKFLOW.md)授权写入。
+2. 助手按已批准的分类映射把脱敏活动放进 **Inbox**。此时只是暂存。本机 `notion pull` 或 `notion sync` 导入成功后，核对该行「已入库」和命令 ID。Inbox 不会把整段日记或标题复制成本地备注。更正已导入的活动走本地修订。
+3. `notion sync` 还会发布获准的汇总。按[部署指南](widget/README.md)配置 Widget State 和只读 PWA，查看同步后的状态。重点卡需要配置 `planning_manifest`，通过 Inbox 确认重点时，还要升级该表并填入计划预览里的重点引用。文字建议可另接 Advice。网页可能先显示待入库行。是否更新以实际页面为准。手动同步验证通过后，可选用指南中的 Windows 定时任务。
 
-## 手动从零搭建
+<details>
+<summary>让助手通过 Inbox 新建分类或迁移旧记录</summary>
 
-想自己一步步配好，或者只用到其中一部分功能，可以按下面 4 步顺序操作。**第 1 步做完就能在本机记录和查看离线看板**；第 2–4 步再依次接上 ChatGPT 回执、自动同步和手机看板。
+默认只能按已有映射记活动。要新建模块或子模块，先授权升级 Inbox，运行 `notion upgrade-inbox` 并另行开启 `inbox.auto_promote`，重新生成助手提示词。确认名称、父级和新路由后，获准的 `module.promote` 导入会创建模块、配置活动类型并登记路由。仅新建时留空 `migrate_source_ids`。迁移要单独确认并先备份，指定的旧活动会换 ID，原修订会被移除。[具体条件](docs/CONTRACTS.md#可选模块提升与历史回填)
 
-| 使用方式 | 所需环境 | 平时怎么记 | 怎么看看板 | 数据是否离开本机 |
-| --- | --- | --- | --- | --- |
-| **完整日常闭环（第 1–4 步）** | Python 3.12 + 私有 Notion + ChatGPT + Cloudflare Workers / Vercel | ChatGPT 自然语言回执 → Notion Inbox → 本机 `notion sync` | 手机与桌面独立 PWA + 本地离线 HTML | 仅出站脱敏白名单与可选 `Advice` |
-| **本地 + 弹性计划** | Python 3.12 | v1 JSON 清单 + 已确认活动回执 | 本地 `planning preview`（启用 Notion/PWA 时可同步） | 默认否 |
-| **纯本地离线（仅第 1 步）** | Python 3.12 | 命令行或本地 AI 助手 | 单文件离线 HTML / 终端汇总 | 否，完全离线 |
+</details>
 
-### 1. 安装并打开本地看板
+## 常见问题
 
-克隆正式仓库 `LIU423/DailyTrack`，创建并激活 **Python 3.12**（`>=3.12, <3.13`）隔离环境（用 Conda 可直接运行 `conda env create -f environment.yml && conda activate dailytrack`，也可以用自己的虚拟环境），然后在仓库根目录执行：
+**一定要连 Notion 吗？** 不需要。本地命令和 HTML 可以独立使用。发给在线助手或写进 Notion 的内容会离开本机，请先去掉敏感信息。
 
-```sh
-python -m pip install -e .
-python -m life_os setup
-```
+**只有聊天助手可以吗？** 可以先整理和讨论明天的安排。保存到本机需要你或获准的助手运行命令。
 
-执行后会打印出 `dailytrack.html` 的路径，双击打开就能看到你的本地离线看板。SQLite 数据库（`life-os.sqlite3`）和报告默认放在仓库之外的 `~/.personal-life-os`（可用 `--data-dir <目录>` 和 `--timezone <IANA时区>` 自定义，程序不会把个人数据建在 Git 仓库里）。
-
-> 只想纯本地使用？做到这里就可以直接开始——按 [日常回执入库指南](docs/AGENT_INTAKE_SOP.md) 让本地 AI 助手帮你录入，或直接用命令行（`life-os module`、`life-os submit`、`life-os analytics report`、`life-os report html`；协议见 [docs/CONTRACTS.md](docs/CONTRACTS.md)）。
-
-### 2. 接入 ChatGPT 和 Notion
-
-先在自己的 Notion 私有空间按指南建好并授权 `Inbox`、`Modules` 和 `Daily Summary` 三张表，再运行向导生成本地配置（默认关闭自动同步、不索取令牌）和提示词模板：
-
-```sh
-python -m life_os setup --notion
-```
-
-接着按指南把生成的项目入口和晚间回执模板装到 ChatGPT，并跑一次只读同步预演，确认配置无误后再进入下一步。[Notion 配置指南](docs/NOTION_SETUP.md) · [ChatGPT 工作流](docs/NOTION_WORKFLOW.md)
-
-### 3. 先用测试数据试通一次，再开启定时同步
-
-正式启用自动同步前，先用隔离测试数据走一遍完整闭环：发一条测试回执 → 确认它进入 Notion `Inbox` → 手动跑一次同步，看它落进本地 SQLite → 再重跑一次同步，确认不会重复记两遍。确认通过后，再按指南配置本机定时同步。[同步与计划任务](docs/NOTION_SETUP.md)
-
-### 4. 在手机上看当天重点和历史变化
-
-按契约配好日计划清单（可以先用合成样例本地预览：`python -m life_os --json planning preview --plan examples/elastic-planning.synthetic.json --date 2025-07-03 --as-of 2025-07-03T19:00:00+08:00`）、Notion `Advice` 和 `Widget State`，再把零依赖只读 PWA（`widget/`）部署到 Cloudflare Workers 或 Vercel。在手机浏览器打开一次解锁链接（写入 `HttpOnly; Secure` Cookie 后会自动跳回干净 `/` 地址，不把密钥留在地址栏）并添加到主屏幕，用测试数据确认手机上能看到当天重点、休息安排和活动记录。[弹性计划配置](docs/ELASTIC_PLANNING_CONTRACT.md) · [PWA 部署与安装](widget/README.md)
-
-## 数据备份与隐私边界
-
-- **本地 SQLite 是唯一事实来源**：断开网络、停用 Notion 或不部署 PWA 都不影响本地记录、统计与离线 HTML 看板。可用 `life-os exchange export <路径>.jsonl` 导出带 SHA-256 校验的 UTF-8 JSONL 单文件备份，并用 `life-os exchange import <路径>.jsonl --dry-run` 预检恢复（不执行输入中的配置或 SQL）。
-- **可选云端外传白名单**：开启 Notion / PWA 同步时，只同步获批模块的显示别名、状态、7/30 日汇总、脱敏 30 日状态编码与获批重点短标题；默认不上传自由文本备注、原始活动标题、敏感分支及敏感历史、本地模块 UUID 或完整个人库。可选的 ChatGPT `Advice` 仅停留在展示层，绝不写回 SQLite。
-- **个人数据不进 Git**：个人数据库、备份、本地配置、生成的提示词、离线报告与 `NOTION_TOKEN` 均放在仓库之外。本仓库内的截图、动图、样例配置与演示数据全部为合成示例。
-
-## 文档索引
-
-| 文档 | 内容 |
-| --- | --- |
-| [docs/NOTION_SETUP.md](docs/NOTION_SETUP.md) | Notion 数据源准备、本地配置、同步预演与 Windows 静默计划任务设置 |
-| [docs/NOTION_WORKFLOW.md](docs/NOTION_WORKFLOW.md) | ChatGPT / Notion MCP 工作流模板、写入边界与验收清单 |
-| [widget/README.md](widget/README.md) | 独立 PWA 应用的本地预览、环境变量、Cloudflare Workers / Vercel 部署与主屏安装 |
-| [docs/ELASTIC_PLANNING_CONTRACT.md](docs/ELASTIC_PLANNING_CONTRACT.md) | 弹性计划 v1 清单、休息日/半日休语义、重点回执验证与同步契约 |
-| [docs/AGENT_INTAKE_SOP.md](docs/AGENT_INTAKE_SOP.md) | 本地 AI 助手将日常文字回执脱敏存档、入库并刷新离线看板的操作指南 |
-| [docs/CONTRACTS.md](docs/CONTRACTS.md) | 命令信封、模块与记录协议、统计口径、Notion 三表契约与扩展边界 |
-
-[MIT License](LICENSE)
+**为什么看板上找不到？** 先用 `python -m life_os activity list` 核对同一目录里的记录和发生日期。只有聊天稿或待入库行时，先完成提交或导入。已经入库就打开新生成的 HTML，或核对网页的同步时间和显示范围。重复运行 `setup` 不会刷新已有报告。
